@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — Phase 1 private SSR authentication (unreleased)
+- Added request-scoped typed Supabase browser/server clients, Next.js 16 Proxy cookie refresh, verified-claims authorization, private owner sign-in, safe PKCE callback/error handling, protected `/hub` foundation shell and sign-out. Public signup remains disabled and authentication errors are generic.
+- Added same-origin-only continuation validation and changed public environment validation to permit plaintext Supabase URLs only on loopback development hosts; external endpoints still require HTTPS.
+- Added auth unit coverage and a Playwright flow. With loopback-only local Supabase and a disposable synthetic `.invalid` owner, Chromium verified anonymous redirect, wrong-password failure, successful sign-in, protected rendering, sign-out and denial after logout. The synthetic user was deleted and local services stopped; hosted Auth/MFA/recovery/deployment are not claimed.
+- Disabled Next.js 16.5 automatic agent-rule/upgrade edits so `next dev` cannot mutate the owner-approved `AGENTS.md`; no dependency or locked-stack change was made.
+
 ## 2026-12-26 — Phase 1 private owner foundation (unreleased)
 - Added the first SQL migration for private `profiles` and one-to-one `user_settings`, with validated locale/timezone/recall/budget fields, restrictive foreign keys, managed update timestamps and generated public-schema TypeScript types.
 - Added explicit column grants and separate owner-only select/insert/update RLS policies using authenticated user IDs. Anonymous access, cross-owner reads/writes, owner-ID changes and direct authenticated deletion are denied.

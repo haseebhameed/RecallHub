@@ -1,7 +1,7 @@
 # Testing and verification plan
 
 ## Distinguish verification levels
-A documented feature is not implemented. SDK import/compile tests are not actual remote integration. A mocked integration is not live. Local feature success is not deployed success. Report environment, command, result, date, fixture type, failures and missing credentials. The Phase 1 owner foundation now has local migration/rollback and 22 pgTAP schema/RLS assertions; the remaining schema, Storage policies, hosted Supabase, embedding/transcription, Vercel build and deployment remain pending.
+A documented feature is not implemented. SDK import/compile tests are not actual remote integration. A mocked integration is not live. Local feature success is not deployed success. Report environment, command, result, date, fixture type, failures and missing credentials. The Phase 1 owner foundation now has local migration/rollback, 22 pgTAP schema/RLS assertions and one real-browser authentication flow against local Supabase; the remaining schema, Storage policies, hosted Supabase, embedding/transcription, Vercel build and deployment remain pending.
 
 ## Suites (proposed standard scripts, align package manifest)
 - `lint`, `typecheck`, unit test and production `build` on every change; `test:integration` against authorized local/staging; `test:e2e` Playwright user flows; `test:search` labeled ranking suite and `test:memory` protection regressions. CI pins runtime/package manager; no live secret exposure to untrusted PRs. Keep fixtures synthetic/privacy-safe.
@@ -9,6 +9,8 @@ A documented feature is not implemented. SDK import/compile tests are not actual
 - Unit: parsing variants/malformed export/date/branch, checksum/idempotency, money decimal arithmetic/currencies/units/no double count, state/version transitions, hierarchy cycles, aliases/normalization/RRF, queue retries/leases, privacy redaction, deletion risk and unknown states.
 - Integration: Postgres migrations/constraints/RLS/policies, cross-owner reads/writes/RPC/storage signed URL/expiry, query ranking + filters, exact numeric and model match, current/history conflict, import twice with revisions and tombstones, partial failure/resume, OCR/embedding job versioning and cancellation, source links, cache invalidation, private media shared refs, backup/restore and actual authorized model/hosting smoke checks.
 - E2E: auth, dashboard and real counts, categories/breadcrumbs, search type/filter/voice editable transcript/fallback, chat source/open unavailable original, estimate line editing/revision/export, confirmed vs candidate, image gallery original/thumbnail, cross-chat grouping approval, daily recall/snooze/opt-out, cleanup review with risk/unique fact, archive, trash/undo, explicit confirmation, intentional privacy erase, settings, accessibility/keyboard/mobile layout. No inert controls. Verify empty, loading, error, progress and actual saved state.
+
+Authentication evidence on 2026-12-26: Playwright 1.66.1 with its pinned Chromium ran against Next.js dev plus loopback-only local Supabase. A disposable `.invalid` owner proved `/hub` redirects anonymous requests, wrong credentials expose only a generic error, valid credentials create an SSR cookie session, the protected Server Component renders, sign-out clears access, and a later `/hub` request is denied. The account was deleted and both local services were stopped. This does not verify hosted Auth, email delivery, MFA, recovery, production cookies, rate limiting or Vercel.
 
 ## Developer Workspace Hub suites
 

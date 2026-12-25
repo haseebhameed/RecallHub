@@ -1,7 +1,19 @@
 import { z } from "zod";
 
+const supabaseUrlSchema = z.url().superRefine((value, context) => {
+  const url = new URL(value);
+  const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopback)) {
+    context.addIssue({
+      code: "custom",
+      message: "Supabase must use HTTPS except on a loopback development address.",
+    });
+  }
+});
+
 const publicEnvironmentSchema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.url().startsWith("https://"),
+  NEXT_PUBLIC_SUPABASE_URL: supabaseUrlSchema,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
 });
 

@@ -20,7 +20,7 @@ export default function Home() {
     <main>
       <section className="hero" aria-labelledby="page-title">
         <div className="brand">RecallHub</div>
-        <p className="phase">Phase 0 · Foundation in progress</p>
+        <p className="phase">Phase 1 · Private app foundation in progress</p>
         <h1 id="page-title">Remember everything. Find anything.</h1>
         <p className="lede">
           A private knowledge system for personal history and development work, designed around source integrity,
@@ -30,6 +30,7 @@ export default function Home() {
           No personal data, workspace, or live provider is connected. This screen verifies only the local application
           foundation.
         </div>
+        <a className="primary-link" href="/login">Owner sign in</a>
       </section>
 
       <section className="hub-grid" aria-label="RecallHub modules">

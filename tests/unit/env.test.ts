@@ -23,6 +23,15 @@ describe("environment validation", () => {
     ).toThrow();
   });
 
+  it("allows HTTP only for local Supabase development", () => {
+    expect(
+      parsePublicEnvironment({
+        NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "public-test-key",
+      }),
+    ).toMatchObject({ NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321" });
+  });
+
   it("applies approved model defaults without exposing them to the browser", () => {
     expect(
       parseServerEnvironment({
