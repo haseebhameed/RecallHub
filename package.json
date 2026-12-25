@@ -9,6 +9,7 @@
   "scripts": {
     "check:addenda": "node scripts/check-addenda.mjs",
     "db:config:validate": "supabase config validate",
+    "db:lint": "supabase db lint --schema public,private --fail-on warning",
     "db:start": "supabase start --network-id recallhub-local",
     "db:status": "supabase status",
     "db:stop": "supabase stop",
@@ -18,6 +19,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:db": "supabase test db --network-id recallhub-local",
     "test:watch": "vitest",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",

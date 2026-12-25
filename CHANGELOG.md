@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — Phase 1 private owner foundation (unreleased)
+- Added the first SQL migration for private `profiles` and one-to-one `user_settings`, with validated locale/timezone/recall/budget fields, restrictive foreign keys, managed update timestamps and generated public-schema TypeScript types.
+- Added explicit column grants and separate owner-only select/insert/update RLS policies using authenticated user IDs. Anonymous access, cross-owner reads/writes, owner-ID changes and direct authenticated deletion are denied.
+- Added a reviewed manual inverse rollback and synthetic pgTAP suite. Local fresh migration replay passed; 22/22 schema/grant/RLS assertions passed; rollback removed every new object; migration replay and all 22 tests passed again. No remote database was targeted.
+- Added fail-on-warning SQL lint for RecallHub-owned `public` and `private` schemas. Unscoped lint separately found a Supabase-managed `extensions.apply_pg_net_grants` reference to a missing helper; no vendor-managed extension object was altered.
+
 ## 2026-12-26 — Local development prerequisites (unreleased)
 - Installed and verified Docker Desktop 4.103.0 after its required Windows restart; the Linux engine responded, Docker Compose v5.8.1 was available, and the official `hello-world` container completed successfully.
 - Added the Supabase CLI as an exact project-local dev dependency at 3.8.0 and updated the committed npm lockfile path. No Supabase project initialization, migration, local database start, credentials, or remote project action was performed.

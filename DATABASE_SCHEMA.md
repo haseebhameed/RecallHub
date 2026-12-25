@@ -2,6 +2,10 @@
 
 All user-owned rows include `owner_id`, `created_at`, `updated_at` as applicable; UUID primary keys, foreign keys, appropriate RLS and indexes. Timestamps UTC; display Asia/Karachi preference; preserve original timestamp/timezone. Currency ISO code + numeric/decimal precision; quantity numeric, units, original source string. No float for money. Do not store binary media in Postgres. Use SQL migrations, constraints and generated types. Exact table/column names may be refined before initial migration via approved design review, without scope loss.
 
+## Phase 1 implementation status
+
+Migration `20261225203720_create_private_owner_foundation.sql` implements the first reviewed subset: `profiles` keyed to `auth.users` and one-to-one `user_settings`. Both use explicit authenticated column grants, owner-only select/insert/update RLS, restrictive foreign keys, validated settings, UTC timestamps and database-managed `updated_at`. Authenticated clients have no direct delete grant; later privacy erasure must use the separately reviewed deletion workflow. The matching manual rollback is tested only for an empty local database. All remaining tables below are still proposed, not implemented.
+
 | Table | Minimum purpose / fields |
 |---|---|
 | profiles/settings | owner, language, timezone, recall preferences, storage/API budget, privacy/exclusions |

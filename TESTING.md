@@ -1,7 +1,7 @@
 # Testing and verification plan
 
 ## Distinguish verification levels
-A documented feature is not implemented. SDK import/compile tests are not actual remote integration. A mocked integration is not live. Local feature success is not deployed success. Report environment, command, result, date, fixture type, failures and missing credentials. Planning smoke test passed per TECH_STACK.md only. Real Supabase/RLS, embedding/transcription, Vercel build and deployment pending.
+A documented feature is not implemented. SDK import/compile tests are not actual remote integration. A mocked integration is not live. Local feature success is not deployed success. Report environment, command, result, date, fixture type, failures and missing credentials. The Phase 1 owner foundation now has local migration/rollback and 22 pgTAP schema/RLS assertions; the remaining schema, Storage policies, hosted Supabase, embedding/transcription, Vercel build and deployment remain pending.
 
 ## Suites (proposed standard scripts, align package manifest)
 - `lint`, `typecheck`, unit test and production `build` on every change; `test:integration` against authorized local/staging; `test:e2e` Playwright user flows; `test:search` labeled ranking suite and `test:memory` protection regressions. CI pins runtime/package manager; no live secret exposure to untrusted PRs. Keep fixtures synthetic/privacy-safe.
