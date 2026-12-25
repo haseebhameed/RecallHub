@@ -4,6 +4,9 @@
 - Installed and verified Docker Desktop 4.103.0 after its required Windows restart; the Linux engine responded, Docker Compose v5.8.1 was available, and the official `hello-world` container completed successfully.
 - Added the Supabase CLI as an exact project-local dev dependency at 3.8.0 and updated the committed npm lockfile path. No Supabase project initialization, migration, local database start, credentials, or remote project action was performed.
 - Re-ran addendum, lint, strict typecheck, unit-test and production-build gates after the tooling change. Local tooling readiness does not claim database/RLS integration is implemented or tested.
+- Initialized the version-controlled local Supabase project, empty synthetic-only seed and reproducible npm lifecycle commands. Hardened local auth, Data API grants, redirect and database network defaults; no application tables or migrations were added.
+- Detected that the official custom Docker network alone still published ports on all interfaces on this Windows host. Stopped the stack, obtained owner approval, enabled Docker Desktop's global localhost-only port binding, then verified ports 54321–54324 on `127.0.0.1`/`::1` only.
+- Disabled optional local analytics after its Vector collector entered a Docker API IPv6 restart loop. The required Postgres/Auth/Storage/REST/Studio services were healthy and local Studio/REST smoke requests returned 200; no hosted Supabase project was linked or modified.
 
 ## 2026-12-25 — RecallHub consolidation and Phase 0 start (unreleased)
 - Finalized RecallHub naming across authoritative project documents and integrated owner-approved addendum 001 without changing the locked core stack.

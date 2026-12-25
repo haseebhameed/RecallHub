@@ -1,0 +1,2 @@
+-- Intentionally empty until Phase 1 synthetic fixtures are defined.
+-- Never place real personal, workspace, credential, or client data in this file.

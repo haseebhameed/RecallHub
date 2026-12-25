@@ -8,6 +8,10 @@
   },
   "scripts": {
     "check:addenda": "node scripts/check-addenda.mjs",
+    "db:config:validate": "supabase config validate",
+    "db:start": "supabase start --network-id recallhub-local",
+    "db:status": "supabase status",
+    "db:stop": "supabase stop",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

@@ -10,7 +10,7 @@ Last updated: 2026-12-26 (Asia/Karachi)
 | Permanent addendum workflow | Passed for baseline | `ADDENDUM_REGISTRY.md` records addendum 001 at SHA-256 `9024a272bca443fa656b79262e583ec414a56e81f0e5e3ad7313dbda4f528e6e`; startup/phase rules are in `AGENTS.md` and `CLAUDE.md`; `npm run check:addenda` detects new, duplicate, unregistered or changed files. Human review remains mandatory on failure. |
 | Locked stack verification | Passed for documented/local compatibility | Official docs and npm registry rechecked. Node 24.11.0/npm 11.6.1 used. TypeScript pinned to compatible 6.0.3 after peer validation rejected 7.1.2 with Next.js ESLint config. No remote provider verified. |
 | Local repository and exact lockfile | Passed | Local Git repository initialized on `main`; npm selected and `package-lock.json` generated. Focused local baseline commits exist; no remote or push was created. |
-| Local container and database tooling | Passed for installation | Docker Desktop 4.103.0 engine responded from Linux containers, Docker Compose v5.8.1 was available, and the official `hello-world` container completed. Supabase CLI 3.8.0 is pinned project-locally and reports its version. The RecallHub Supabase stack has not been initialized or started. |
+| Local container and database tooling | Passed for secure local foundation | Docker Desktop 4.103.0 and Compose v5.8.1 are verified; Supabase CLI 3.8.0 is pinned. The local project config validates, Postgres/Auth/Storage/REST/Studio services started healthy, Studio and REST returned 200, and published ports were verified on `127.0.0.1`/`::1` only. Optional analytics was disabled after Vector could not reach the Docker API on this Windows host. No application migration or hosted project was used. |
 | Environment safety | Passed for baseline | `.env.example` contains placeholders; real env files ignored; Zod validators cover public/server shapes. No credential was used. |
 | Honest local application baseline | Passed | Foundation page labels its state and says no personal data/workspace/provider is connected. `/api/health` reports Supabase/OpenAI unverified and companion not implemented. |
 | Lint | Passed | `npm.cmd run lint` — exit 0. |
@@ -27,7 +27,7 @@ Last updated: 2026-12-26 (Asia/Karachi)
 - OpenAI live embedding/transcription/Responses requests are unverified; no API spend was incurred.
 - UI design tokens are an initial foundation treatment, not owner-approved final branding.
 - Phase 0W needs one explicitly selected synthetic/test workspace and installed VS Code/Codex/Claude version inventory before local companion decisions.
-- Read-only inventory found VS Code 1.146.0 and Codex CLI 0.162.0-alpha.17.2; documented folder/CLI-resume primitives are present, while exact restoration is untested and the installed app-server labels itself experimental. Claude Code remains unavailable. Docker Desktop and the project-local Supabase CLI are now verified, but no local Supabase stack has been started. See `docs/workspace-feasibility-inventory.md`.
+- Read-only inventory found VS Code 1.146.0 and Codex CLI 0.162.0-alpha.17.2; documented folder/CLI-resume primitives are present, while exact restoration is untested and the installed app-server labels itself experimental. Claude Code remains unavailable. Docker Desktop, the project-local Supabase CLI and an empty secure local Supabase stack are now verified. See `docs/workspace-feasibility-inventory.md`.
 - Database migrations wait for the Phase 1 schema, RLS, rollback and cross-owner test review.
 
 ## Next safe work
