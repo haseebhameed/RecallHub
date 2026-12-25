@@ -1,0 +1,30 @@
+# Testing and verification plan
+
+## Distinguish verification levels
+A documented feature is not implemented. SDK import/compile tests are not actual remote integration. A mocked integration is not live. Local feature success is not deployed success. Report environment, command, result, date, fixture type, failures and missing credentials. Planning smoke test passed per TECH_STACK.md only. Real Supabase/RLS, embedding/transcription, Vercel build and deployment pending.
+
+## Suites (proposed standard scripts, align package manifest)
+- `lint`, `typecheck`, unit test and production `build` on every change; `test:integration` against authorized local/staging; `test:e2e` Playwright user flows; `test:search` labeled ranking suite and `test:memory` protection regressions. CI pins runtime/package manager; no live secret exposure to untrusted PRs. Keep fixtures synthetic/privacy-safe.
+- `check:addenda` at session/phase start and in CI detects new files, duplicate numeric suffixes, missing registry rows and checksum changes before development proceeds. A failure requires human review and registry/document updates; never auto-accept a changed checksum.
+- Unit: parsing variants/malformed export/date/branch, checksum/idempotency, money decimal arithmetic/currencies/units/no double count, state/version transitions, hierarchy cycles, aliases/normalization/RRF, queue retries/leases, privacy redaction, deletion risk and unknown states.
+- Integration: Postgres migrations/constraints/RLS/policies, cross-owner reads/writes/RPC/storage signed URL/expiry, query ranking + filters, exact numeric and model match, current/history conflict, import twice with revisions and tombstones, partial failure/resume, OCR/embedding job versioning and cancellation, source links, cache invalidation, private media shared refs, backup/restore and actual authorized model/hosting smoke checks.
+- E2E: auth, dashboard and real counts, categories/breadcrumbs, search type/filter/voice editable transcript/fallback, chat source/open unavailable original, estimate line editing/revision/export, confirmed vs candidate, image gallery original/thumbnail, cross-chat grouping approval, daily recall/snooze/opt-out, cleanup review with risk/unique fact, archive, trash/undo, explicit confirmation, intentional privacy erase, settings, accessibility/keyboard/mobile layout. No inert controls. Verify empty, loading, error, progress and actual saved state.
+
+## Developer Workspace Hub suites
+
+- Unit: addendum checksum/idempotency and changed-file detection; Windows canonical path/root containment including case, UNC, symlink/junction/reparse-point and traversal fixtures; typed action intent allowlist; nonce/expiry/replay; status transition evidence; sync cursor/dedup/outbox; redaction and path aliasing.
+- Adapter contract: documented Codex pagination/read/resume capability, Claude supported resume metadata, VS Code CLI/public extension capability and read-only Git status/branch/HEAD/log metadata. Pin observed tool versions; unsupported capabilities must produce explicit fallbacks, never private-store parsing or invented IDs.
+- Integration: owner/device RLS, pairing/revocation/credential rotation, wrong-device action pickup, stale project/worktree/session, malicious repository names and arguments, offline/reconnect/restart idempotency, exclusion enforcement, content opt-in boundaries, checkpoint revision races and sanitized audit.
+- E2E on synthetic workspace first: register/remap/remove index metadata, unified developer search with status/evidence/freshness, one-click resume on a supported path and CLI fallback, offline/error/retry, dirty editor/running task review, hibernation approval boundary, resource measurements. Tests never mutate real repositories or terminate real work. One explicitly selected local project may be used only after owner authorization.
+
+## Memory regression (release-blocking)
+Source-only media/citation, rare but indirectly reused chat, unique prior rationale, ambiguous version, sensitive flags without leakage, unknown telemetry, partial inference, failed simulation, protected record, shared asset reference, workspace session/feature/checkpoint dependency, approvals stale on mutation, cross-owner attack, trash restore, permanent consent, privacy erase derivatives/tombstone/backup retention, reimport after erase, audit sanitization. Simulate excluded source/derivatives before vs after and verify exact facts, statuses, evidence, ranking, resume dependencies and no-loss categories. Confirm index deletion never mutates local sessions/repos/files. All mandatory behavior tests pass; no false-safe known fixtures; unknown risk cannot be green. Test failure blocks default deletion. No absolute future recall assurance.
+
+## Search quality & speed
+200–500 privacy-safe labeled queries; use real consented sample where authorized, otherwise synthetic. Benchmark before tuning: Recall@K, MRR/nDCG, duplicate/incorrect version rate, exact numeric accuracy, source coverage, hallucination/abstain, p50/p95 backend and end-to-end, cold/warm, size, concurrent import and search. Include romanized mixed Urdu, Urdu/Hindi scripts, voice typos, dates, models/hyphens, exact prices, cross-chat and related image/doc. Performance goals from SEARCH_ENGINE.md are aspirational, not release claims absent measurement. Test at actual data scale (1k/10k/50k conversations and representative media/chunks as feasible) with synthetic load and monitor storage/vector index overhead. Validate quoted budgets and quota behavior.
+
+## Acceptance release checklist
+- All approved requirements mapped to implemented/blocked with reasons; no silent mock or missing controls.
+- Test report with command/date/results and limitations, actual deployment smoke and owner approval, versioned lockfile, dependency review, migration/rollback and restore drill.
+- Security isolation and no unauthorized destructive actions; no exposure in logs/URLs; API budget caps, no runaway jobs.
+- Known risk/accuracy limitations explicit. Never guarantee perfect search or 100% no memory loss for unseen cases; use conservative defaults.

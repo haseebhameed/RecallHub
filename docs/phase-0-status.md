@@ -1,0 +1,34 @@
+# Phase 0 foundation status
+
+Last updated: 2026-12-25 (Asia/Karachi)
+
+## Acceptance criteria and current result
+
+| Criterion | Result | Evidence / limitation |
+|---|---|---|
+| Read and reconcile handoff documentation | Passed | All 17 baseline Markdown files and addendum 001 reviewed; archive file list matches the baseline document set. |
+| Permanent addendum workflow | Passed for baseline | `ADDENDUM_REGISTRY.md` records addendum 001 at SHA-256 `9024a272bca443fa656b79262e583ec414a56e81f0e5e3ad7313dbda4f528e6e`; startup/phase rules are in `AGENTS.md` and `CLAUDE.md`; `npm run check:addenda` detects new, duplicate, unregistered or changed files. Human review remains mandatory on failure. |
+| Locked stack verification | Passed for documented/local compatibility | Official docs and npm registry rechecked. Node 24.11.0/npm 11.6.1 used. TypeScript pinned to compatible 6.0.3 after peer validation rejected 7.1.2 with Next.js ESLint config. No remote provider verified. |
+| Local repository and exact lockfile | Passed | Local Git repository initialized on `main`; npm selected and `package-lock.json` generated. No commit, remote or push created. |
+| Environment safety | Passed for baseline | `.env.example` contains placeholders; real env files ignored; Zod validators cover public/server shapes. No credential was used. |
+| Honest local application baseline | Passed | Foundation page labels its state and says no personal data/workspace/provider is connected. `/api/health` reports Supabase/OpenAI unverified and companion not implemented. |
+| Lint | Passed | `npm.cmd run lint` — exit 0. |
+| Strict typecheck | Passed | `npm.cmd run typecheck` — exit 0. |
+| Unit tests | Passed | `npm.cmd test` — 2 files, 4 tests passed. Covers environment rejection/defaults and truthful health output. |
+| Production build | Passed locally | `npm.cmd run build` — Next.js 16.5.3 compiled, typed and generated routes successfully. This is not a Vercel deployment test. |
+| Compiled runtime smoke | Passed locally | `next start` on `127.0.0.1:3100`; `/` returned 200 with RecallHub content and `/api/health` returned the expected unverified integration states. |
+| Dependency audit | Passed at install | npm reported 495 packages audited and 0 vulnerabilities. Registry/audit results can change and must be rerun. |
+
+## Pending Phase 0 / owner-dependent decisions
+
+- Private Git remote and CI are not configured; no commit/push was authorized.
+- Supabase region/plan, capacity, project credentials and deployment remain unselected/unverified.
+- OpenAI live embedding/transcription/Responses requests are unverified; no API spend was incurred.
+- UI design tokens are an initial foundation treatment, not owner-approved final branding.
+- Phase 0W needs one explicitly selected synthetic/test workspace and installed VS Code/Codex/Claude version inventory before local companion decisions.
+- Read-only inventory found VS Code 1.146.0 and Codex CLI 0.162.0-alpha.17.2; documented folder/CLI-resume primitives are present, while exact restoration is untested and the installed app-server labels itself experimental. Claude Code, Docker and Supabase CLI were not found on PATH. See `docs/workspace-feasibility-inventory.md`.
+- Database migrations wait for the Phase 1 schema, RLS, rollback and cross-owner test review.
+
+## Next safe work
+
+Complete the Phase 0W non-destructive capability inventory when a test workspace is authorized, and begin Phase 1 with the initial owner-scoped schema/RLS migration plus local Supabase tests. Do not use real personal/work data or deploy until separately authorized.

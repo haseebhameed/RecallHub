@@ -1,0 +1,31 @@
+# Approved decisions and engineering rationale
+
+Publicly explainable decision log (not hidden/internal reasoning). Date: 25 December 2026. These rationale summaries reflect planning discussion; proposed implementation details pause at Phase 0 review where unresolved.
+
+| Decision | Rationale / rejected alternative | Status |
+|---|---|---|
+| D01 Personal AI second brain, not chat list | User loses access to past estimates and research; organized, source-backed, searchable knowledge and proactive recall across life domains. | Approved |
+| D02 Vercel + Next.js + Supabase + OpenAI | User wants Vercel; familiar TS stack, reduces infrastructure. Initially considered FastAPI/Node+Postgres+Typesense+Redis+S3+VPS, then Neon/R2/Auth.js, then combined Supabase Auth/DB/Storage. Keep modular monolith; extra services not core. | Approved |
+| D03 Stable Node 24, verified SDKs, locked stack | Local compatibility test passed after ESM fix; official Vercel support. Pin exact stable versions/security patches; owner approval for architecture migration. Latest ≠ best. | Approved |
+| D04 Hybrid search | Keyword alone misses synonyms/romanized terms; AI alone slow/expensive and may hallucinate. Exact fields + FTS + trigram + embeddings + RRF, evidence, ranked results, optional rerank. No generative API call for ordinary keyword lookup. | Approved |
+| D05 Source-preserving temporal model | Old, alternative, revised and finalized answers differ; source spans and version links preserve rationale. Never assume newest is correct. | Approved |
+| D06 Official import only | Consumer ChatGPT has official export (ZIP may take up to 7 days), not documented continuous personal history API; terms restrict automated extraction. Earlier extension background capture suggestion superseded. Direct in-app conversation storage allowed with permission; future official sync only. | Approved limitation |
+| D07 Images accessible, not guaranteed all | Download original media if present in export/user material; missing/deleted inaccessible, no external substitute. Thumbnails/OCR/captions/context support search; visual similarity extension separate. | Approved |
+| D08 Direct upload & bounded jobs | Vercel body/runtime limits and large exports; private direct storage, batches, queues + actual consumers, retries/idempotency. No durable filesystem on functions. | Approved |
+| D09 Recalls and links | Owner wants useful past knowledge surfaced without searching; current-project relevance, deadlines and known status, configurable recall, conflict suggestions. | Approved |
+| D10 Safe cleanup priority | Storage cleanup can harm indirect reasoning; identify sensitive/unique data, dependencies, before/after simulation and original evidence, manually approve, archive/trash/restore. Unknown not safe. Privacy erasure distinct. | Approved release gate |
+| D11 Keep sensitive data scoped | Personal data private; authorized user, RLS, private media, minimal model context, secrets excluded; client data needs permission; backups/restore. | Approved |
+| D12 gpt-transcribe vs Whisper | Docs during planning reported 26 Feb 2027 shutdown of old Whisper/GPT-4o transcription APIs. Supported replacement; recheck lifecycle. | Approved |
+| D13 Cost and scalability | Start small, Supabase free storage/database limited, no guarantee fits. Later storage adapter/R2 or search service if benchmarked and approved. API billing separate from ChatGPT Plus. Avoid paid surprises. | Approved |
+| D14 Shared instructions | AGENTS canonical; CLAUDE supplements, shared docs/ADR/test results. Research authoritative current sources, no unsolicited stack changes, no artificial agent signatures or code-style drift; preserve legitimate credits and audit. | Approved |
+| D15 Test instead of promises | 200–500 query benchmark, quality and p95 targets, actual local SDK/build smoke tested; actual cloud accounts/data yet unverified. Tests and real source answers required. | Approved |
+| D16 RecallHub identity and two coordinated hubs | Owner finalized RecallHub and approved Personal Knowledge Hub plus Developer Workspace Hub. Workspace history/search/resume extends the same source, privacy and memory contracts without weakening the personal core. | Approved by addendum 001 |
+| D17 Local companion security boundary | Browser/Vercel cannot safely access local workspaces directly. A Windows-first outbound companion, with optional public-API VS Code extension, validates paired device, registered canonical roots, typed allowlisted actions, nonce/expiry and local capabilities. Arbitrary cloud shell and private-store parsing are rejected. Exact packaging/SQLite library/startup remain feasibility choices. | Direction approved; implementation detail pending 0W ADR |
+| D18 Addendum registry is permanent workflow | Numeric discovery plus SHA-256 registry makes review repeatable, detects amended requirements and prevents duplicate integration. Documentation, implementation and testing statuses remain separate; conflicts and sensitive/core changes require owner approval. | Approved and established 2026-12-25 |
+| D19 npm is the bootstrap package manager | The approved baseline left package manager proposed. The verified machine includes Node 24.11.0 and npm 11.6.1 while pnpm is not installed. Use one exact `package-lock.json`; changing managers later requires compatibility evidence and an approved decision. | Approved implementation choice within Phase 0 |
+
+## Proposed Phase 0 choices to validate
+Exact Supabase region, plan and capacity after export inventory; actual model version/dimension after evaluation; storage backup retention and owner-configured recall frequency; UI design tokens/default theme; exact table schema and worker invocation; cost ceilings. For Developer Workspace Hub: installed-tool capabilities, exact sidebar restoration, companion packaging/startup, SQLite implementation and local path disclosure policy. None authorizes replacing core stack. Record approval where material.
+
+## Planning source links
+See TECH_STACK.md for official documentation checked as of planning. Original private conversation URL not available in package; owner can paste from browser address bar. Keep private; don't create public share link by default.

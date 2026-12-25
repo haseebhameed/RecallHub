@@ -1,0 +1,22 @@
+# Changelog
+
+## 2026-12-25 — RecallHub consolidation and Phase 0 start (unreleased)
+- Finalized RecallHub naming across authoritative project documents and integrated owner-approved addendum 001 without changing the locked core stack.
+- Added Developer Workspace Hub requirements, local companion boundary, owner/device-scoped schema and API concepts, search/memory/security rules, dedicated roadmap stages and verification suites.
+- Established `ADDENDUM_REGISTRY.md` with addendum 001 SHA-256, independent documentation/implementation/testing status, dependencies and approvals. Added mandatory numeric/checksum workflow to `AGENTS.md`, `CLAUDE.md` and the master startup prompt.
+- Rechecked official Node, Next.js, Supabase Queues/Storage, OpenAI transcription/embeddings, Codex App Server and VS Code CLI documentation. Rechecked exact npm package versions. This confirms current documented compatibility only; Supabase, OpenAI, Vercel, local session restoration and companion integration are not yet tested.
+- Corrected the Phase 0 TypeScript pin from registry-latest 7.1.2 to compatible 6.0.3 after npm peer validation showed `eslint-config-next@16.5.3` requires TypeScript below 6.1; no force/legacy peer bypass was used.
+- Audited the workspace: original handoff contains 17 Markdown files and matches the archive contents; no Git repository, application source, package manifest, lockfile or migrations existed at audit time. Phase 0 foundation bootstrap follows with synthetic tests and no production credentials.
+- Initialized a local `main` Git repository without committing or adding a remote; added the exact npm manifest/lockfile, secret-safe env template, strict TypeScript/ESLint/Vitest/Tailwind/Next.js configuration, truthful foundation UI, PWA manifest, non-sensitive health route and environment validation.
+- Phase 0 local verification passed on 2026-12-25: lint, strict typecheck, 4 unit tests, production build, page/health runtime smoke, and install-time audit (0 vulnerabilities). Live Supabase/OpenAI/Vercel/workspace companion checks remain pending and are not claimed.
+- Added the `check:addenda` mechanical gate for numeric discovery, duplicate detection, registry coverage and SHA-256 change detection; failures require review and are never auto-accepted.
+- Recorded a non-invasive local capability inventory: VS Code 1.146.0 and Codex CLI 0.162.0-alpha.17.2 expose folder/resume primitives, but no session content or workspace was opened and exact restoration remains unverified. Claude Code, Docker and Supabase CLI were unavailable on PATH, blocking those integration checks.
+
+## 2026-12-25 — Planning baseline (unreleased)
+- Approved private Second Brain scope: official import, fast hybrid multilingual search, categories/breadcrumbs, voice, chat/media/docs, structured estimates, evidence and versions, related knowledge, recall, cleanup and memory-protection safety.
+- Simplified initial architecture from multiple services to Vercel + Next.js + Supabase + OpenAI. Optional external search/cache/storage/worker only after measured need and approved ADR.
+- Corrected automatic ChatGPT sync limitation: supported exports/user-authorized imports; no automated scraping. Corrected voice provider to supported gpt-transcribe.
+- Temporary local package/production build and API endpoint compatibility smoke test completed after ESM/hostname configuration fixes. Remote cloud, actual user data, full behavior, and deployment unverified.
+- Created CLAUDE.md and complete cross-agent planning/handoff Markdown files. Actual application not started. Next: Phase 0 foundation, private repository, approved credentials, synthetic fixtures, tests, then authorized sample import.
+
+Maintain dated entries for implemented changes/test results and explicit approved decisions; do not write features as shipped before verified. No manufactured commits or author claims.
