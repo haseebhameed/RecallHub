@@ -1,7 +1,7 @@
 # Developer Workspace Hub feasibility inventory
 
-Date: 2026-12-25 (Asia/Karachi)  
-Status: Partial read-only inventory; no project/session content inspected and no workspace launched
+- Date: 2026-12-25 (Asia/Karachi)
+- Status: Partial read-only inventory; no project/session content inspected and no workspace launched
 
 ## Installed capabilities observed
 
