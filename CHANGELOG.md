@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — Local development prerequisites (unreleased)
+- Installed and verified Docker Desktop 4.103.0 after its required Windows restart; the Linux engine responded, Docker Compose v5.8.1 was available, and the official `hello-world` container completed successfully.
+- Added the Supabase CLI as an exact project-local dev dependency at 3.8.0 and updated the committed npm lockfile path. No Supabase project initialization, migration, local database start, credentials, or remote project action was performed.
+- Re-ran addendum, lint, strict typecheck, unit-test and production-build gates after the tooling change. Local tooling readiness does not claim database/RLS integration is implemented or tested.
+
 ## 2026-12-25 — RecallHub consolidation and Phase 0 start (unreleased)
 - Finalized RecallHub naming across authoritative project documents and integrated owner-approved addendum 001 without changing the locked core stack.
 - Added Developer Workspace Hub requirements, local companion boundary, owner/device-scoped schema and API concepts, search/memory/security rules, dedicated roadmap stages and verification suites.

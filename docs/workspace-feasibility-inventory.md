@@ -1,7 +1,7 @@
 # Developer Workspace Hub feasibility inventory
 
-- Date: 2026-12-25 (Asia/Karachi)
-- Status: Partial read-only inventory; no project/session content inspected and no workspace launched
+- Date: 2026-12-26 (Asia/Karachi)
+- Status: Partial read-only inventory plus local container-tool verification; no project/session content inspected and no workspace launched
 
 ## Installed capabilities observed
 
@@ -11,8 +11,8 @@
 | Codex CLI | `0.162.0-alpha.17.2` | `codex resume --help` accepts a session ID/name, `--all`, `--cd` and remote app-server options | A documented CLI resume fallback is present, but this installed build is alpha. No session was listed/read/resumed, so IDE-created session availability and cwd mapping remain unverified. |
 | Codex App Server | Present and explicitly marked experimental by installed CLI | `codex app-server --help` supports stdio/unix/WebSocket transports and authenticated WebSocket modes | Suitable only for a controlled feasibility spike. Do not treat the installed experimental interface as a stable production contract or expose an unauthenticated listener. |
 | Claude Code | Not found on PATH | `claude --version` was unavailable | Claude adapter testing is blocked until the owner installs/identifies an authorized supported CLI. No private files may be probed as a workaround. |
-| Docker | Not found on PATH | `docker --version` unavailable | Local Supabase integration tests cannot run through the normal container workflow in this environment yet. |
-| Supabase CLI | Not found on PATH | `supabase --version` unavailable | Do not claim migrations/RLS integration tested. Installing the CLI alone would not replace the missing container runtime. |
+| Docker Desktop | 4.103.0; Linux engine reachable | Client/server reported 29.10.2, Compose reported v5.8.1, and `docker run --rm hello-world` pulled and completed successfully after the required Windows restart | The container prerequisite is available. This proves the local engine path only, not RecallHub database migrations or RLS behavior. |
+| Supabase CLI | 3.8.0, project-local exact dev dependency | `npx supabase --version` reported 3.8.0 and the npm lockfile records the platform package | CLI installation is reproducible from the lockfile. The local Supabase project/stack has not been initialized or started, so migrations and RLS remain untested. |
 
 ## What is not verified
 
