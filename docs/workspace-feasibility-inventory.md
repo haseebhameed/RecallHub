@@ -12,7 +12,7 @@
 | Codex App Server | Present and explicitly marked experimental by installed CLI | `codex app-server --help` supports stdio/unix/WebSocket transports and authenticated WebSocket modes | Suitable only for a controlled feasibility spike. Do not treat the installed experimental interface as a stable production contract or expose an unauthenticated listener. |
 | Claude Code | Not found on PATH | `claude --version` was unavailable | Claude adapter testing is blocked until the owner installs/identifies an authorized supported CLI. No private files may be probed as a workaround. |
 | Docker Desktop | 4.103.0; Linux engine reachable | Client/server reported 29.10.2, Compose reported v5.8.1, and `docker run --rm hello-world` pulled and completed successfully after the required Windows restart | The container prerequisite is available. This proves the local engine path only, not RecallHub database migrations or RLS behavior. |
-| Supabase CLI | 3.8.0, project-local exact dev dependency | `npx supabase --version` reported 3.8.0 and the npm lockfile records the platform package | CLI installation is reproducible from the lockfile. The local Supabase project/stack has not been initialized or started, so migrations and RLS remain untested. |
+| Supabase CLI | 3.8.0, project-local exact dev dependency | `npx supabase --version` reported 3.8.0 and the npm lockfile records the platform package | CLI installation is reproducible from the lockfile. Subsequent Phase 1 work initialized the loopback stack and verified owner plus private Storage migrations, rollback/replay, 44 database assertions and a real synthetic Storage API flow; see `docs/phase-1-status.md`. |
 
 ## What is not verified
 

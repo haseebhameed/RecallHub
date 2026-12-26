@@ -1,6 +1,6 @@
 # Phase 1 status
 
-Last updated: 2026-12-26 (Asia/Karachi)
+Last updated: 2026-12-27 (Asia/Karachi)
 
 ## Completed foundation subset
 
@@ -11,17 +11,20 @@ Last updated: 2026-12-26 (Asia/Karachi)
 - Database triggers manage `updated_at`; source-controlled public-schema TypeScript types match the applied schema.
 - Manual rollback is documented and proved against an empty local database, followed by a successful fresh replay.
 - Request-scoped browser/server Supabase clients, Next.js 16 session Proxy, private sign-in, safe PKCE callback, protected `/hub` shell and sign-out are implemented. Public signup is not exposed.
+- Private `source-originals` and `derived-assets` buckets use owner-first paths. Authenticated clients may create only their own immutable originals; trusted processing owns derivative writes. Owner and cross-owner reads, signed URL authorization, blocked overwrite/delete and blocked client derivative writes are verified through the real local Storage API.
 
 ## Verification evidence
 
 | Check | Result |
 |---|---|
 | Fresh `supabase db reset` | Passed locally; migration and empty synthetic seed applied |
-| `npm run test:db` | Passed: 1 file, 22 assertions |
+| `npm run test:db` | Passed: 2 files, 44 assertions |
+| `npm run test:storage` | Passed against local Storage API with two disposable synthetic owners; originals/derivatives cleaned up afterward |
 | `npm run db:lint` | Passed for RecallHub-owned `public` and `private` schemas with fail-on-warning |
 | Cross-owner isolation | Passed with three synthetic `.invalid` identities |
-| Rollback | Passed locally: both tables, helper function and private schema removed |
-| Replay after rollback | Passed; 22 assertions passed again |
+| Owner foundation rollback | Passed locally: both tables, helper function and private schema removed |
+| Storage rollback | Passed locally: empty-bucket guard, policy removal, official API bucket removal and zero-object verification |
+| Replay after rollback | Passed; both migrations, schema lint, all 44 assertions and Storage API integration passed again |
 | Auth unit tests | Passed: unsafe external redirects rejected, safe internal continuation preserved, sign-in input validated, loopback-only HTTP accepted for local Supabase |
 | Local auth browser E2E | Passed in pinned Chromium: anonymous denial, generic wrong-password failure, successful sign-in, protected render, sign-out and post-sign-out denial |
 | Production build | Passed with non-secret placeholder public configuration; Proxy and all auth routes compiled |
@@ -30,4 +33,4 @@ The unscoped CLI lint also reported a missing helper referenced by Supabase's ma
 
 ## Not yet implemented
 
-Account provisioning, MFA/recovery, private Storage policies, remaining Personal Knowledge Hub tables, Developer Workspace Hub device/project/session tables, repositories, real dashboard/settings UI, hosted Supabase validation, backup/restore and production deployment remain pending. The current `/hub` is explicitly an authenticated foundation shell and does not claim domain data. Direct deletion remains intentionally unavailable until the memory-protection/privacy-erasure design is implemented and tested.
+Account provisioning, MFA/recovery, remaining Personal Knowledge Hub tables, Developer Workspace Hub device/project/session tables, application Storage repositories/upload validation, real dashboard/settings UI, hosted Supabase validation, backup/restore and production deployment remain pending. The current `/hub` is explicitly an authenticated foundation shell and does not claim domain data. Direct deletion remains intentionally unavailable until the memory-protection/privacy-erasure design is implemented and tested. Supabase returns an empty-success response when RLS turns a client delete into a no-op, so future application deletion workflows must verify the resulting object state rather than trusting response status alone.

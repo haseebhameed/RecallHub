@@ -1,6 +1,6 @@
 # Phase 0 foundation status
 
-Last updated: 2026-12-26 (Asia/Karachi)
+Last updated: 2026-12-27 (Asia/Karachi)
 
 ## Acceptance criteria and current result
 
@@ -28,8 +28,8 @@ Last updated: 2026-12-26 (Asia/Karachi)
 - UI design tokens are an initial foundation treatment, not owner-approved final branding.
 - Phase 0W needs one explicitly selected synthetic/test workspace and installed VS Code/Codex/Claude version inventory before local companion decisions.
 - Read-only inventory found VS Code 1.146.0 and Codex CLI 0.162.0-alpha.17.2; documented folder/CLI-resume primitives are present, while exact restoration is untested and the installed app-server labels itself experimental. Claude Code remains unavailable. Docker Desktop, the project-local Supabase CLI and an empty secure local Supabase stack are now verified. See `docs/workspace-feasibility-inventory.md`.
-- Database migrations wait for the Phase 1 schema, RLS, rollback and cross-owner test review.
+- Phase 1 owner and private Storage foundation migrations now pass local RLS/API isolation and rollback/replay checks; remaining domain migrations still require the same review standard.
 
 ## Next safe work
 
-Complete the Phase 0W non-destructive capability inventory when a test workspace is authorized, and begin Phase 1 with the initial owner-scoped schema/RLS migration plus local Supabase tests. Do not use real personal/work data or deploy until separately authorized.
+Continue Phase 1 with the next reviewed owner-scoped domain subset, while Phase 0W capability testing waits for an explicitly authorized synthetic workspace. Do not use real personal/work data or deploy until separately authorized.

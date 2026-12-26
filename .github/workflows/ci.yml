@@ -82,6 +82,9 @@ jobs:
       - name: Run migration and RLS tests
         run: npm run test:db
 
+      - name: Run private Storage API isolation tests
+        run: npm run test:storage
+
       - name: Stop local Supabase stack
         if: always()
         run: npm run db:stop

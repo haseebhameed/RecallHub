@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Phase 1 private Storage foundation (unreleased)
+- Added private `source-originals` and `derived-assets` buckets with owner-first paths. Authenticated clients can upload only new own originals; they cannot overwrite/delete originals or create trusted derivatives. Original reads check both managed ownership and path, while trusted server derivatives use the validated owner path because service-role uploads have no user owner ID.
+- Added 22 Storage pgTAP assertions, bringing the database suite to 44, plus a real local Storage API test for cross-owner denial, signed URLs, immutability and trusted derivatives. Synthetic users/files are removed after each run, and CI now includes this API gate.
+- Added a fail-closed two-stage rollback: SQL refuses non-empty buckets and removes RecallHub policies; an exact-bucket loopback-only helper uses the official Storage API to remove empty bucket definitions. Rollback, zero-state verification, replay, lint, all 44 assertions and the API integration passed locally. No hosted Storage or real data was used.
+
 ## 2026-12-26 — Private CI readiness (unreleased)
 - Added a least-privilege GitHub Actions definition with immutable official action revisions, exact Node 24.11.0, locked npm installation, addendum/lint/typecheck/unit/build gates and a separate Docker-backed local Supabase schema/RLS job. Workflow syntax passed checksum-verified actionlint 1.7.12.
 - Kept CI independent of hosted credentials and deployment authority. Non-secret placeholders are used only for compilation; database tests use a fresh loopback-only local stack.

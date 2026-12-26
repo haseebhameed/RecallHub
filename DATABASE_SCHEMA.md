@@ -4,7 +4,7 @@ All user-owned rows include `owner_id`, `created_at`, `updated_at` as applicable
 
 ## Phase 1 implementation status
 
-Migration `20261225203720_create_private_owner_foundation.sql` implements the first reviewed subset: `profiles` keyed to `auth.users` and one-to-one `user_settings`. Both use explicit authenticated column grants, owner-only select/insert/update RLS, restrictive foreign keys, validated settings, UTC timestamps and database-managed `updated_at`. Authenticated clients have no direct delete grant; later privacy erasure must use the separately reviewed deletion workflow. The matching manual rollback is tested only for an empty local database. All remaining tables below are still proposed, not implemented.
+Migration `20261225203720_create_private_owner_foundation.sql` implements `profiles` keyed to `auth.users` and one-to-one `user_settings`. Both use explicit authenticated column grants, owner-only select/insert/update RLS, restrictive foreign keys, validated settings, UTC timestamps and database-managed `updated_at`. Migration `20261226234427_create_private_storage_foundation.sql` adds private `source-originals` and `derived-assets` buckets plus owner-path policies: authenticated clients can create immutable originals only for themselves, trusted server processing owns derivative writes, and direct client overwrite/delete remains unavailable. The two-stage Storage rollback is tested only on an empty synthetic local stack and uses the official Storage API for bucket removal. Later privacy erasure must use the separately reviewed deletion workflow. All remaining tables below are still proposed, not implemented.
 
 | Table | Minimum purpose / fields |
 |---|---|
