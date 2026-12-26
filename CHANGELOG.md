@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — Private CI readiness (unreleased)
+- Added a least-privilege GitHub Actions definition with immutable official action revisions, exact Node 24.11.0, locked npm installation, addendum/lint/typecheck/unit/build gates and a separate Docker-backed local Supabase schema/RLS job. Workflow syntax passed checksum-verified actionlint 1.7.12.
+- Kept CI independent of hosted credentials and deployment authority. Non-secret placeholders are used only for compilation; database tests use a fresh loopback-only local stack.
+- Replaced credential-printing local Supabase start/status scripts with a pinned CLI wrapper that suppresses successful secret output and redacts sensitive failure diagnostics. Local config, owned-schema lint and all 22 pgTAP assertions passed after the change.
+- No GitHub remote or account was connected. The workflow's first hosted run and branch protection remain pending owner authentication and private-repository creation.
+
 ## 2026-12-26 — Phase 1 private SSR authentication (unreleased)
 - Added request-scoped typed Supabase browser/server clients, Next.js 16 Proxy cookie refresh, verified-claims authorization, private owner sign-in, safe PKCE callback/error handling, protected `/hub` foundation shell and sign-out. Public signup remains disabled and authentication errors are generic.
 - Added same-origin-only continuation validation and changed public environment validation to permit plaintext Supabase URLs only on loopback development hosts; external endpoints still require HTTPS.

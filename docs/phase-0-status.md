@@ -22,7 +22,7 @@ Last updated: 2026-12-26 (Asia/Karachi)
 
 ## Pending Phase 0 / owner-dependent decisions
 
-- Private Git remote and CI are not configured; no push or deployment was authorized.
+- A least-privilege, secret-free GitHub CI workflow is prepared and its commands pass locally. No private remote, GitHub account connection, push, hosted runner result or deployment is configured yet.
 - Supabase region/plan, capacity, project credentials and deployment remain unselected/unverified.
 - OpenAI live embedding/transcription/Responses requests are unverified; no API spend was incurred.
 - UI design tokens are an initial foundation treatment, not owner-approved final branding.

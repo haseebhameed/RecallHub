@@ -1,0 +1,87 @@
+name: RecallHub CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    name: Application gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.11.0
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify addendum registry
+        run: npm run check:addenda
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+  database:
+    name: Database and RLS gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.11.0
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Create loopback-only Docker network
+        run: docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 recallhub-local
+
+      - name: Validate local Supabase configuration
+        run: npm run db:config:validate
+
+      - name: Start fresh local Supabase stack
+        run: npm run db:start
+
+      - name: Lint owned database schemas
+        run: npm run db:lint
+
+      - name: Run migration and RLS tests
+        run: npm run test:db
+
+      - name: Stop local Supabase stack
+        if: always()
+        run: npm run db:stop
