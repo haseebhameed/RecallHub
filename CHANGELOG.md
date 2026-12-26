@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Phase 1 import provenance foundation (unreleased)
+- Added server-managed `import_runs`, `import_files`, and `conversations` metadata for supported official export imports. Owner idempotency keys, source identities, SHA-256 formats, bounded counts, owner-first private object paths, safe relative manifest paths, and parent ownership are database constrained.
+- Authenticated owners receive read-only access to their own provenance rows. Trusted import workers own writes; anonymous access, cross-owner attachment, direct source rewriting, and direct deletion are denied so later versioning and memory-protection workflows cannot be bypassed.
+- Added a reviewed inverse rollback and 35 provenance pgTAP assertions, bringing the database suite to 79. Fresh replay, owned-schema lint, rollback/zero-state verification, post-rollback replay, real Storage API regression, lint, strict typecheck, 13 unit tests, and production build passed using synthetic local data only. No parser, upload UI, hosted database, or real export is claimed.
+
 ## 2026-12-27 — Phase 1 private Storage foundation (unreleased)
 - Added private `source-originals` and `derived-assets` buckets with owner-first paths. Authenticated clients can upload only new own originals; they cannot overwrite/delete originals or create trusted derivatives. Original reads check both managed ownership and path, while trusted server derivatives use the validated owner path because service-role uploads have no user owner ID.
 - Added 22 Storage pgTAP assertions, bringing the database suite to 44, plus a real local Storage API test for cross-owner denial, signed URLs, immutability and trusted derivatives. Synthetic users/files are removed after each run, and CI now includes this API gate.

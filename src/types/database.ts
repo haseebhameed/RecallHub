@@ -9,6 +9,230 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      conversations: {
+        Row: {
+          content_sha256: string;
+          created_at: string;
+          external_conversation_id: string;
+          id: string;
+          import_completeness: string;
+          owner_id: string;
+          raw_import_file_id: string | null;
+          raw_import_run_id: string;
+          source_account_key: string;
+          source_created_at: string | null;
+          source_kind: string;
+          source_updated_at: string | null;
+          source_url: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_sha256: string;
+          created_at?: string;
+          external_conversation_id: string;
+          id?: string;
+          import_completeness?: string;
+          owner_id: string;
+          raw_import_file_id?: string | null;
+          raw_import_run_id: string;
+          source_account_key?: string;
+          source_created_at?: string | null;
+          source_kind: string;
+          source_updated_at?: string | null;
+          source_url?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          content_sha256?: string;
+          created_at?: string;
+          external_conversation_id?: string;
+          id?: string;
+          import_completeness?: string;
+          owner_id?: string;
+          raw_import_file_id?: string | null;
+          raw_import_run_id?: string;
+          source_account_key?: string;
+          source_created_at?: string | null;
+          source_kind?: string;
+          source_updated_at?: string | null;
+          source_url?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conversations_owner_file_fkey";
+            columns: ["owner_id", "raw_import_file_id"];
+            isOneToOne: false;
+            referencedRelation: "import_files";
+            referencedColumns: ["owner_id", "id"];
+          },
+          {
+            foreignKeyName: "conversations_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_owner_run_fkey";
+            columns: ["owner_id", "raw_import_run_id"];
+            isOneToOne: false;
+            referencedRelation: "import_runs";
+            referencedColumns: ["owner_id", "id"];
+          },
+        ];
+      };
+      import_files: {
+        Row: {
+          byte_size: number | null;
+          created_at: string;
+          file_kind: string;
+          id: string;
+          import_run_id: string;
+          mime_type: string | null;
+          missing_reason: string | null;
+          original_name: string;
+          owner_id: string;
+          relative_path: string;
+          sha256: string | null;
+          status: string;
+          storage_bucket: string | null;
+          storage_object_path: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          byte_size?: number | null;
+          created_at?: string;
+          file_kind: string;
+          id?: string;
+          import_run_id: string;
+          mime_type?: string | null;
+          missing_reason?: string | null;
+          original_name: string;
+          owner_id: string;
+          relative_path: string;
+          sha256?: string | null;
+          status?: string;
+          storage_bucket?: string | null;
+          storage_object_path?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          byte_size?: number | null;
+          created_at?: string;
+          file_kind?: string;
+          id?: string;
+          import_run_id?: string;
+          mime_type?: string | null;
+          missing_reason?: string | null;
+          original_name?: string;
+          owner_id?: string;
+          relative_path?: string;
+          sha256?: string | null;
+          status?: string;
+          storage_bucket?: string | null;
+          storage_object_path?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "import_files_owner_run_fkey";
+            columns: ["owner_id", "import_run_id"];
+            isOneToOne: false;
+            referencedRelation: "import_runs";
+            referencedColumns: ["owner_id", "id"];
+          },
+        ];
+      };
+      import_runs: {
+        Row: {
+          archive_bucket: string | null;
+          archive_object_path: string | null;
+          archive_sha256: string | null;
+          completed_at: string | null;
+          created_at: string;
+          failed_files: number;
+          id: string;
+          idempotency_key: string;
+          invalid_files: number;
+          last_error_code: string | null;
+          last_error_summary: string | null;
+          missing_files: number;
+          owner_id: string;
+          processed_files: number;
+          source_account_key: string;
+          source_kind: string;
+          started_at: string | null;
+          status: string;
+          total_bytes: number;
+          total_files: number;
+          updated_at: string;
+          valid_files: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          archive_bucket?: string | null;
+          archive_object_path?: string | null;
+          archive_sha256?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          failed_files?: number;
+          id?: string;
+          idempotency_key: string;
+          invalid_files?: number;
+          last_error_code?: string | null;
+          last_error_summary?: string | null;
+          missing_files?: number;
+          owner_id: string;
+          processed_files?: number;
+          source_account_key?: string;
+          source_kind: string;
+          started_at?: string | null;
+          status?: string;
+          total_bytes?: number;
+          total_files?: number;
+          updated_at?: string;
+          valid_files?: number;
+        };
+        Update: {
+          archive_bucket?: string | null;
+          archive_object_path?: string | null;
+          archive_sha256?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          failed_files?: number;
+          id?: string;
+          idempotency_key?: string;
+          invalid_files?: number;
+          last_error_code?: string | null;
+          last_error_summary?: string | null;
+          missing_files?: number;
+          owner_id?: string;
+          processed_files?: number;
+          source_account_key?: string;
+          source_kind?: string;
+          started_at?: string | null;
+          status?: string;
+          total_bytes?: number;
+          total_files?: number;
+          updated_at?: string;
+          valid_files?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "import_runs_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
