@@ -22,7 +22,7 @@ test("renders actual owner dashboard data responsively", async ({ page }, testIn
   await expect(conversationMetric.locator("strong")).toHaveText("2");
   await expect(page.getByText("Synthetic dashboard newest")).toBeVisible();
   await expect(page.getByText("Synthetic dashboard older")).toBeVisible();
-  await expect(page.getByText("Synthetic Category")).toBeVisible();
+  await expect(page.getByText("Synthetic Category", { exact: true })).toBeVisible();
   await expect(page.getByText("1 marked missing")).toBeVisible();
   await expect(page.getByText("completed", { exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("dashboard-desktop.png"), fullPage: true });

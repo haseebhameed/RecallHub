@@ -54,6 +54,7 @@ export default async function HubPage() {
         </a>
         <nav className="dashboard-nav" aria-label="Hub sections">
           <a href="/hub" aria-current="page"><span aria-hidden="true">◫</span>Overview</a>
+          <a href="/hub/categories"><span aria-hidden="true">◇</span>Categories</a>
         </nav>
         <div className="sidebar-footer">
           <p><span className="privacy-dot" aria-hidden="true" /> Owner-only data</p>

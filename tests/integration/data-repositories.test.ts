@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parsePagination } from "@/lib/data/pagination";
 import {
   getDashboardSnapshot,
+  getTaxonomyWorkspace,
   listAssets,
   listCategories,
   listConversations,
@@ -183,7 +184,7 @@ describe("owner-scoped data repositories", () => {
   afterAll(async () => {
     if (!admin || !ownerA || !ownerB) return;
     const ownerIds = [ownerA.id, ownerB.id];
-    const tables = ["assets", "tags", "categories", "conversations", "import_runs", "profiles"] as const;
+    const tables = ["conversation_tag_links", "conversation_category_links", "assets", "tags", "categories", "conversations", "import_runs", "profiles"] as const;
 
     for (const table of tables) {
       const column = table === "profiles" ? "id" : "owner_id";
@@ -258,5 +259,51 @@ describe("owner-scoped data repositories", () => {
     ]);
     expect(dashboard.recentImports).toHaveLength(1);
     expect(dashboard.categoryPaths[0].breadcrumb).toBe("Owner A Category");
+  });
+
+  it("supports owner-confirmed assignments and exact taxonomy filters", async () => {
+    const ownerContext = context(ownerA.id, ownerAClient);
+    const [conversations, categories, tags] = await Promise.all([
+      listConversations(ownerContext, parsePagination(new URLSearchParams("pageSize=100"))),
+      listCategories(ownerContext, parsePagination(new URLSearchParams("pageSize=100"))),
+      listTags(ownerContext, parsePagination(new URLSearchParams("pageSize=100"))),
+    ]);
+    const conversation = conversations.items[0];
+    const category = categories.items[0];
+    const tag = tags.items[0];
+    if (!conversation || !category.category_id || !tag) throw new Error("Taxonomy fixtures are incomplete.");
+
+    const categoryAssignment = await ownerAClient.from("conversation_category_links").insert({
+      owner_id: ownerA.id,
+      conversation_id: conversation.id,
+      category_id: category.category_id,
+      reason: "Manual owner assignment",
+      is_primary: true,
+      confidence: 1,
+      confirmed_by_user: true,
+    });
+    const tagAssignment = await ownerAClient.from("conversation_tag_links").insert({
+      owner_id: ownerA.id,
+      conversation_id: conversation.id,
+      tag_id: tag.id,
+      reason: "Manual owner assignment",
+      confidence: 1,
+      confirmed_by_user: true,
+    });
+    expect(categoryAssignment.error).toBeNull();
+    expect(tagAssignment.error).toBeNull();
+
+    const workspace = await getTaxonomyWorkspace(ownerContext, { categoryId: category.category_id, tagId: tag.id });
+    expect(workspace.conversations.map((item) => item.id)).toEqual([conversation.id]);
+    expect(workspace.categoryAssignments[0].confirmed_by_user).toBe(true);
+    expect(workspace.tagAssignments[0].confirmed_by_user).toBe(true);
+
+    const crossOwner = await ownerBClient.from("conversation_category_links").insert({
+      owner_id: ownerA.id,
+      conversation_id: conversation.id,
+      category_id: category.category_id,
+      confirmed_by_user: true,
+    });
+    expect(crossOwner.error?.code).toBe("42501");
   });
 });

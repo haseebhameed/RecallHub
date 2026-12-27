@@ -10,7 +10,7 @@ select has_view('public', 'category_breadcrumbs', 'breadcrumb view exists');
 select ok((select relrowsecurity from pg_class where oid = 'public.categories'::regclass), 'categories has RLS');
 select ok((select relrowsecurity from pg_class where oid = 'public.tags'::regclass), 'tags has RLS');
 select ok(not has_table_privilege('anon', 'public.categories', 'select'), 'anonymous cannot read categories');
-select ok(not has_table_privilege('authenticated', 'public.categories', 'insert'), 'owners cannot bypass taxonomy workflow');
+select ok(has_column_privilege('authenticated', 'public.categories', 'name', 'insert'), 'owners can create taxonomy metadata');
 
 insert into auth.users (id, email, created_at, updated_at) values
   ('80000000-0000-4000-8000-000000000008', 'taxonomy-a@example.invalid', now(), now()),

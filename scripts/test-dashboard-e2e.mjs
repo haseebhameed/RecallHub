@@ -69,7 +69,7 @@ async function removeFixtures() {
   const users = [user, emptyUser].filter(Boolean);
   if (users.length === 0) return;
   const ownerIds = users.map((item) => item.id);
-  const tables = ["assets", "tags", "categories", "conversations", "import_runs", "profiles"];
+  const tables = ["conversation_tag_links", "conversation_category_links", "assets", "tags", "categories", "conversations", "import_runs", "profiles"];
   for (const table of tables) {
     const column = table === "profiles" ? "id" : "owner_id";
     const result = await admin.from(table).delete().in(column, ownerIds);
@@ -178,7 +178,7 @@ try {
   await waitForServer();
 
   const playwrightCli = resolve("node_modules/@playwright/test/cli.js");
-  const browserTest = spawnSync(process.execPath, [playwrightCli, "test", "tests/e2e/dashboard.spec.ts"], {
+  const browserTest = spawnSync(process.execPath, [playwrightCli, "test", "--workers=1", "tests/e2e/dashboard.spec.ts", "tests/e2e/categories.spec.ts"], {
     cwd: process.cwd(),
     encoding: "utf8",
     maxBuffer: 4 * 1024 * 1024,

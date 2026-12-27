@@ -18,13 +18,14 @@ Last updated: 2026-12-27 (Asia/Karachi)
 - Asset metadata separates private originals, provenance links and versioned trusted derivatives; rollback never deletes Storage objects.
 - Verified-owner read repositories and private Route Handlers expose bounded fixed-column conversation, breadcrumb, tag and asset metadata. They use explicit owner filters plus RLS, no service role and private/no-store responses.
 - `/hub` now renders actual owner counts, recent conversations/imports, category paths and asset availability from the repository layer, with loading, error and honest empty states plus responsive desktop/mobile layout.
+- `/hub/categories` provides owner-managed category trees and breadcrumbs, category/tag creation and renaming, confirmed conversation assignments, reversible assignment removal, and combined category/tag filtering. Source conversations and taxonomy records are not deleted or rewritten.
 
 ## Verification evidence
 
 | Check | Result |
 |---|---|
 | Fresh `supabase db reset` | Passed locally; migration and empty synthetic seed applied |
-| `npm run test:db` | Passed: 6 files, 156 assertions |
+| `npm run test:db` | Passed: 7 files, 178 assertions |
 | `npm run test:storage` | Passed against local Storage API with two disposable synthetic owners; originals/derivatives cleaned up afterward |
 | `npm run db:lint` | Passed for RecallHub-owned `public` and `private` schemas with fail-on-warning |
 | Cross-owner isolation | Passed with three synthetic `.invalid` identities |
@@ -33,15 +34,16 @@ Last updated: 2026-12-27 (Asia/Karachi)
 | Import provenance rollback | Passed locally on empty synthetic tables: exactly `conversations`, `import_files`, and `import_runs` removed; Storage unchanged |
 | Message revision rollback | Passed locally on empty synthetic tables: revisions removed before messages; zero-state verified |
 | Taxonomy and asset rollbacks | Passed locally on empty synthetic tables; zero-state verified; Storage untouched |
-| Replay after rollback | Passed; all six migrations, schema lint and all 156 assertions passed again |
+| Replay after rollback | Passed; all seven migrations, schema lint and all 178 assertions passed again |
 | Auth unit tests | Passed: unsafe external redirects rejected, safe internal continuation preserved, sign-in input validated, loopback-only HTTP accepted for local Supabase |
 | Local auth browser E2E | Passed in pinned Chromium: anonymous denial, generic wrong-password failure, successful sign-in, protected render, sign-out and post-sign-out denial |
 | Production build | Passed with non-secret placeholder public configuration; Proxy and all auth routes compiled |
 | Data repository integration | Passed with two disposable owners: deterministic pagination, fixed fields, owner isolation and mismatched-owner RLS denial |
 | Dashboard browser E2E | Passed with populated and empty disposable owners: real counts/records, desktop visual review, 390px no-overflow, empty states and sign-out |
+| Taxonomy browser E2E | Passed with a disposable owner: create child category/tag, assign both, combined filter, reversible assignment removal, desktop visual review and 390px no-overflow |
 
 The unscoped CLI lint also reported a missing helper referenced by Supabase's managed `extensions.apply_pg_net_grants` function. RecallHub does not own or call that function; owned-schema lint is the enforced gate. This local-stack extension finding remains recorded rather than being silently modified.
 
 ## Not yet implemented
 
-Account provisioning, MFA/recovery, import parser/jobs/controls, category/tag editing, conversation detail, remaining Personal Knowledge Hub tables, Developer Workspace Hub device/project/session tables, upload validation, settings UI, hosted Supabase validation, backup/restore and production deployment remain pending. The dashboard is a verified read-only overview, not a claim that those workflows exist. Direct deletion remains intentionally unavailable until the memory-protection/privacy-erasure design is implemented and tested. Supabase returns an empty-success response when RLS turns a client delete into a no-op, so future application deletion workflows must verify the resulting object state rather than trusting response status alone.
+Account provisioning, MFA/recovery, import parser/jobs/controls, conversation detail, remaining Personal Knowledge Hub tables, Developer Workspace Hub device/project/session tables, upload validation, settings UI, hosted Supabase validation, backup/restore and production deployment remain pending. Category/tag filtering is bounded to 100 displayed conversations and 1,000 assignments until search pagination is implemented. The overview remains read-only. Category/tag records and source content cannot be directly deleted; only assignment links can be reversed. General deletion remains unavailable until the memory-protection/privacy-erasure design is implemented and tested.

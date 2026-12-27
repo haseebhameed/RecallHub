@@ -6,6 +6,8 @@ This is the logical API baseline plus the explicitly identified implemented subs
 
 `GET /api/hub/conversations`, `/api/hub/categories`, `/api/hub/tags`, and `/api/hub/assets` are request-time Node Route Handlers. They verify Supabase JWT claims, derive the owner UUID from `sub`, use the authenticated request-scoped client, apply an explicit owner filter and remain subject to RLS. Only fixed metadata columns are returned; source hashes, Storage object paths and untrusted source URLs are omitted. `page` defaults to 1, `pageSize` defaults to 25 and is capped at 100; both must be positive decimal integers and repeated or unknown parameters fail with 400. Responses are `private, no-store`. Errors currently use `{error:{code,message}}`; request IDs/retry metadata remain pending a later operational API increment. These endpoints are read-only and do not imply parser, dashboard, search, mutation or signed-media behavior.
 
+The implemented `/hub/categories` mutation surface uses progressive-enhancement Server Actions rather than a public JSON API. Actions accept only validated category/tag/assignment form fields, derive owner identity from verified claims, use the authenticated Supabase client and revalidate the overview/workspace after success. They do not accept `owner_id`, expose database errors, delete taxonomy/source records or provide a general-purpose mutation endpoint. A versioned external mutation API remains proposed, not implemented.
+
 | Endpoint (proposed) | Contract |
 |---|---|
 | GET /api/health | Non-sensitive service readiness only; no secrets or user metadata |

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Phase 1 owner taxonomy workspace (unreleased)
+- Added `/hub/categories` with cycle-safe category hierarchy/breadcrumb display, category/tag creation and renaming, manual confirmed conversation assignments, reversible assignment removal and combined category/tag filtering. Original conversation content is never rewritten by these controls.
+- Added column-limited authenticated grants plus operation-specific owner RLS. Category/tag hard deletion and ownership/key reassignment remain denied; assignment-link deletion is the only removal exposed.
+- Added 22 pgTAP assertions (178 total), taxonomy validation unit tests, two-owner repository/filter integration and a disposable Playwright create/assign/filter/remove flow with visual review. Hosted Supabase/Vercel behavior and hosted CI for dashboard commit `6214580` remain pending confirmation.
+
 ## 2026-12-27 — Phase 1 real private dashboard (unreleased)
 - Replaced the authenticated placeholder with a responsive owner-only overview backed directly by the repository layer. Exact database counts, recent conversations/imports, category breadcrumbs and missing-asset state render without fake values or client-side data duplication.
 - Added explicit loading, generic read-error, populated and zero-data states plus a responsive sidebar containing only the implemented overview and sign-out controls. No inert links advertise unfinished sections.
