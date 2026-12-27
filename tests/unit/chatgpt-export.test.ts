@@ -28,4 +28,14 @@ describe("official ChatGPT export parser", () => {
     const archive = zipSync({ "../conversations.json": strToU8("[]") });
     expect(() => parseChatGptExport(archive, "export.zip")).toThrow("unsafe");
   });
+
+  it("ignores unselected media but rejects damaged and oversized archives", () => {
+    const media = Uint8Array.from({ length: 200_000 }, (_, index) => (index * 7_919) % 251);
+    const archive = zipSync({ "conversations.json": strToU8(JSON.stringify(exportFixture)), "image.png": media });
+    expect(parseChatGptExport(archive, "export.zip").conversations).toHaveLength(1);
+    const bomb = zipSync({ "conversations.json": new Uint8Array(5_000_000) });
+    expect(() => parseChatGptExport(bomb, "export.zip")).toThrow("compression ratio");
+    expect(() => parseChatGptExport(strToU8("not a zip"), "export.zip")).toThrow("damaged");
+    expect(() => parseChatGptExport(new Uint8Array(50_000_001), "conversations.json")).toThrow("50 MB");
+  });
 });

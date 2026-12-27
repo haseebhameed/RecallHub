@@ -22,8 +22,8 @@ const localEnvironment = Object.fromEntries(
 );
 
 const apiUrl = localEnvironment.API_URL;
-const publishableKey = localEnvironment.ANON_KEY;
-const serviceRoleKey = localEnvironment.SERVICE_ROLE_KEY;
+const publishableKey = localEnvironment.PUBLISHABLE_KEY;
+const serviceRoleKey = localEnvironment.SECRET_KEY;
 if (!apiUrl || !publishableKey || !serviceRoleKey) throw new Error("Local Supabase credentials are unavailable.");
 
 const parsedUrl = new URL(apiUrl);
@@ -259,7 +259,7 @@ try {
       ...process.env,
       NEXT_PUBLIC_SUPABASE_URL: apiUrl,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
-      SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey,
+      SUPABASE_SECRET_KEY: serviceRoleKey,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

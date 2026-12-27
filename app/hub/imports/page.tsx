@@ -1,10 +1,18 @@
 import { redirect } from "next/navigation";
 import { createOwnerDataContext } from "@/lib/data/owner-context";
 import { DataError } from "@/lib/data/errors";
-import { getImportWorkspace } from "@/lib/data/repositories";
+import { getImportWorkspace, type ImportJobSummary } from "@/lib/data/repositories";
+import { MAX_IMPORT_LABEL } from "@/lib/import/export-archive";
 import { HubSidebar } from "../_components/hub-sidebar";
+import { ContinueImport, ImportUpload } from "./import-controls";
 
-export default async function ImportsPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+function continueLabel(job: ImportJobSummary) {
+  if (job.status === "failed") return "Retry";
+  const leaseActive = job.lease_expires_at !== null && Date.parse(job.lease_expires_at) > Date.now();
+  return job.status === "queued" || (job.status === "processing" && !leaseActive) ? "Continue" : null;
+}
+
+export default async function ImportsPage() {
   let context;
   try { context = await createOwnerDataContext(); }
   catch (error) {
@@ -12,27 +20,22 @@ export default async function ImportsPage({ searchParams }: { searchParams: Prom
     throw error;
   }
   const workspace = await getImportWorkspace(context);
-  const notice = (await searchParams).notice;
   const jobByRun = new Map(workspace.jobs.map((job) => [job.import_run_id, job]));
   return <div className="dashboard-layout">
     <HubSidebar current="imports" />
     <main className="dashboard-main imports-main">
       <header className="dashboard-header"><div><p className="eyebrow">Source-preserving ingestion</p><h1>Imports</h1><p>Import an official ChatGPT export ZIP or conversations.json. Originals remain private and immutable.</p></div></header>
-      {notice ? <p className="form-notice" role="status">{notice}</p> : null}
       <section className="dashboard-panel import-panel" aria-labelledby="new-import-title">
-        <div className="panel-heading"><div><p className="eyebrow">Supported export</p><h2 id="new-import-title">New import</h2></div><span>4 MiB upload limit</span></div>
-        <form action="/api/imports" method="post" encType="multipart/form-data" className="import-form">
-          <label>Source account label<input name="sourceAccount" defaultValue="default" maxLength={80} required /></label>
-          <label>Export file<input name="archive" type="file" accept=".json,.zip,application/json,application/zip" required /></label>
-          <button className="primary-button" type="submit">Validate and import</button>
-        </form>
-        <p className="bounded-note">Only supported export files are parsed. RecallHub does not scrape ChatGPT or use private endpoints. Larger direct-to-storage uploads remain in the deployment-integration step.</p>
+        <div className="panel-heading"><div><p className="eyebrow">Supported export</p><h2 id="new-import-title">New import</h2></div><span>{MAX_IMPORT_LABEL} upload limit</span></div>
+        <ImportUpload ownerId={context.ownerId} />
+        <p className="bounded-note">Only supported export files are parsed. RecallHub does not scrape ChatGPT or use private endpoints. The file is checked on this device, uploaded directly to private storage, then verified again before import.</p>
       </section>
       <section className="dashboard-panel import-history" aria-labelledby="import-history-title">
         <div className="panel-heading"><div><p className="eyebrow">Durable progress</p><h2 id="import-history-title">Import history</h2></div><span>Newest 100</span></div>
         {workspace.runs.length === 0 ? <div className="empty-state"><strong>No imports yet</strong><p>Your validated source imports and processing progress will appear here.</p></div> : <ul className="import-list">{workspace.runs.map((run) => {
           const job = jobByRun.get(run.id);
-          return <li key={run.id}><div><strong>{run.source_kind.replaceAll("_", " ")}</strong><span>{run.status} · {job?.processed_items ?? 0}/{job?.total_items ?? 0} conversations · {job?.attempts ?? 0} attempt(s)</span>{job?.last_error_summary ? <small>{job.last_error_summary}</small> : null}</div>{job && ["queued", "failed"].includes(job.status) ? <form action={`/api/imports/${job.id}/process`} method="post"><button className="secondary-button" type="submit">{job.status === "failed" ? "Retry" : "Continue"}</button></form> : null}</li>;
+          const label = job ? continueLabel(job) : null;
+          return <li key={run.id}><div><strong>{run.source_kind.replaceAll("_", " ")}</strong><span>{run.status} · {job?.processed_items ?? 0}/{job?.total_items ?? 0} conversations · {job?.attempts ?? 0} attempt(s)</span>{job?.last_error_summary ? <small>{job.last_error_summary}</small> : null}</div>{job && label ? <ContinueImport jobId={job.id} label={label} /> : null}</li>;
         })}</ul>}
         {workspace.truncated ? <p className="bounded-note">History is bounded to the newest 100 records.</p> : null}
       </section>

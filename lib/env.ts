@@ -18,7 +18,7 @@ const publicEnvironmentSchema = z.object({
 });
 
 const serverEnvironmentSchema = publicEnvironmentSchema.extend({
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  SUPABASE_SECRET_KEY: z.string().min(1),
   OPENAI_API_KEY: z.string().min(1),
   OPENAI_EMBEDDING_MODEL: z.string().min(1).default("text-embedding-3-small"),
   OPENAI_TRANSCRIPTION_MODEL: z.string().min(1).default("gpt-transcribe"),

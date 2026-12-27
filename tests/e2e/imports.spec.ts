@@ -36,3 +36,42 @@ test("imports official conversation JSON once and exposes preserved evidence", a
   await expect(page.getByRole("status")).toContainText("already imported");
   await expect(page.locator(".import-list > li")).toHaveCount(2);
 });
+
+test("resumes an interrupted multi-chunk upload without sending stored bytes again", async ({ page }) => {
+  await page.goto("/login?next=%2Fhub%2Fimports");
+  await page.getByLabel("Email").fill(email!);
+  await page.getByLabel("Password").fill(password!);
+  await page.getByRole("button", { name: "Sign in securely" }).click();
+  await expect(page).toHaveURL(/\/hub\/imports$/);
+
+  const filler = Array.from({ length: 14 }, (_, index) => ({ id: `e2e-large-${index}`, title: `Large ${index}`, mapping: {
+    node: { id: "node", parent: null, message: { id: "node", author: { role: "user" }, content: { parts: [`${index}`.repeat(1024 * 1024 / `${index}`.length)] } } },
+  } }));
+  const largeFile = { name: "conversations.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(filler)) };
+  const methods: string[] = [];
+  let failing = true;
+  await page.route("**/upload/resumable/**", async (route) => {
+    const method = route.request().method();
+    methods.push(method);
+    if (failing && method === "PATCH") await route.fulfill({ status: 403, body: "synthetic interruption" });
+    else await route.continue();
+  });
+
+  await page.getByLabel("Source account label").fill("e2e-resume");
+  await page.getByLabel("Export file").setInputFiles(largeFile);
+  await page.getByRole("button", { name: "Validate and import" }).click();
+  await expect(page.getByRole("status")).toContainText("Choose the same file again to resume");
+
+  failing = false;
+  methods.length = 0;
+  await page.reload();
+  await page.getByLabel("Source account label").fill("e2e-resume");
+  await page.getByLabel("Export file").setInputFiles(largeFile);
+  await page.getByRole("button", { name: "Validate and import" }).click();
+  await expect(page.getByRole("status").first()).toContainText("Imported 14 conversation", { timeout: 30_000 });
+  expect(methods.filter((method) => method === "HEAD")).toHaveLength(1);
+  expect(methods.filter((method) => method === "PATCH")).toHaveLength(2);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

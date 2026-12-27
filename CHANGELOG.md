@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-28 — Direct resumable import uploads (unreleased)
+- Replaced the 4 MiB form upload with on-device validation and direct resumable upload to private Storage, limited to 50 MB. The server verifies the stored bytes again before import; pausing, interruption and page reload are recoverable.
+- Import processing now holds an exclusive lease, saves progress after every conversation and continues automatically. Previously, a terminated request left a job without a way to continue, and an interrupted duplicate was reported as already imported.
+- Archive expansion limits now apply only to the extracted `conversations.json`, so exports containing media are no longer rejected for the size of files that are never decompressed.
+- Renamed the server credential to `SUPABASE_SECRET_KEY`; existing local environment files must be updated. Sign-in now creates a missing owner profile, which a hosted account needs before its first import.
+- Added `docs/hosted-integration-checklist.md`. No hosted project, deployment or real export was used.
+
+## 2026-12-28 — Claude Code continuation entry point (unreleased)
+- Added `CLAUDE_CODE_CONTINUATION.md` with a ready-to-copy prompt that requires full `AGENTS.md`/`CLAUDE.md` review, addendum checksum and Git-state checks before development.
+- Recorded exact local commits/test evidence, the pending three-commit GitHub push, locked stack and quality/security invariants, current official-documentation/deprecation checks, one-task verification workflow and the unchanged seven-item remaining list.
+- Updated README to identify the repository as a working application and route Claude Code to the continuation prompt rather than the obsolete bootstrap sequence.
+
 ## 2026-12-28 — Phase 3 deterministic exact search (unreleased)
 - Added an authenticated security-invoker RPC and private Search UI for exact conversation titles, external source IDs, amounts, model names and phrases across current plus preserved historical message revisions.
 - Added deterministic scoring, owner/RLS isolation, 50-result bounds, honest no-match/history labels and direct links that open the cited source revision; no AI or unsupported semantic expansion is used.

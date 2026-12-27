@@ -13,3 +13,5 @@ The message revision foundation rollback drops immutable `message_revisions` bef
 The taxonomy foundation rollback removes the breadcrumb view, conversation tag/category links, tags, categories and the private cycle-prevention trigger function in dependency order. It is valid only before later search or domain records depend on taxonomy IDs.
 
 The asset metadata foundation rollback removes derivatives, source links and original metadata in dependency order. It never removes objects from either private Storage bucket; hosted/data-bearing rollback requires separately reviewed reference and erasure handling.
+
+The original upload size rollback clears the `source-originals` bucket limit. It changes no objects, but afterwards only the project-wide limit applies to direct uploads.

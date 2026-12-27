@@ -1,14 +1,14 @@
 # RecallHub — development handoff
-**Baseline:** 25 December 2026 | Owner: Muhammad Haseeb | Status: requirements consolidated; Phase 0 foundation in progress.
+**Baseline:** 28 December 2026 | Owner: Muhammad Haseeb | Status: private foundations, bounded imports and deterministic exact search implemented locally; seven locked tasks remain.
 
-This package transfers the complete agreed product scope and decision rationale from the planning conversation to Codex/Claude. It is a documentation package, not a working application. `DISCUSSION_LOG.md` is a chronological, comprehensive requirement/decision digest of the visible discussion, not a verbatim transcript. The actual ChatGPT conversation URL was not available to the creator; the owner can copy it from the browser address bar into `SOURCE_CHAT_URL` below. No private internal reasoning is included; `DECISIONS.md` records the engineering rationale and tradeoffs.
+This repository contains the working RecallHub application plus its complete agreed product scope and decision rationale. `DISCUSSION_LOG.md` is a chronological requirement/decision digest, not a verbatim transcript. No private internal reasoning is included; `DECISIONS.md` records engineering rationale and tradeoffs.
 
 SOURCE_CHAT_URL: [owner to paste private conversation URL, optional]
 
 ## Start here
-1. Extract this ZIP into an empty private Git repository (or merge files carefully into an existing repo without overwriting work).
-2. Read `AGENTS.md`, process numbered addendums against `ADDENDUM_REGISTRY.md`, then read `PRD.md`, `TECH_STACK.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `SEARCH_ENGINE.md`, `MEMORY_PROTECTION.md`, `SECURITY.md`, `ROADMAP.md`, `TESTING.md`, `DECISIONS.md`, `DISCUSSION_LOG.md`, `API_CONTRACT.md` and `CHANGELOG.md`.
-3. Use `MASTER_PROMPT.md` as the first Codex task. Claude Code can read `CLAUDE.md` and the shared rules in `AGENTS.md`.
+1. Inspect the existing private repository and preserve all current work; do not re-bootstrap or overwrite it.
+2. Read `AGENTS.md`, process numbered addendums against `ADDENDUM_REGISTRY.md`, then read `CLAUDE.md` when using Claude Code and all relevant product, architecture, security and testing records.
+3. For Claude Code continuation, use [`CLAUDE_CODE_CONTINUATION.md`](CLAUDE_CODE_CONTINUATION.md). `MASTER_PROMPT.md` is the original bootstrap prompt and must not be used to restart completed phases.
 4. Bootstrap with synthetic data, establish CI and migrations, then run integration checks with an authorized personal Supabase project and OpenAI API key. Do not paste secrets into chat or source control. Request ChatGPT data export in Settings > Data Controls > Export Data; import only authorized records after preview/exclusions.
 5. No public deployment, paid-resource creation, actual data upload, destructive migration or stack replacement without appropriate owner approval.
 

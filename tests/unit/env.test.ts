@@ -37,7 +37,7 @@ describe("environment validation", () => {
       parseServerEnvironment({
         NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "public-test-key",
-        SUPABASE_SERVICE_ROLE_KEY: "server-test-key",
+        SUPABASE_SECRET_KEY: "server-test-key",
         OPENAI_API_KEY: "openai-test-key",
       }),
     ).toMatchObject({

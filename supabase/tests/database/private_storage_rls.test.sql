@@ -1,6 +1,6 @@
 begin;
 
-select plan(22);
+select plan(23);
 
 select has_table('storage', 'buckets', 'storage buckets table exists');
 select has_table('storage', 'objects', 'storage objects table exists');
@@ -13,6 +13,11 @@ select is(
   (select count(*) from storage.buckets where id in ('source-originals', 'derived-assets') and public is false),
   2::bigint,
   'both RecallHub buckets are private'
+);
+select is(
+  (select file_size_limit from storage.buckets where id = 'source-originals'),
+  50000000::bigint,
+  'original uploads are size limited by Storage'
 );
 select is(
   (select count(*) from pg_policies

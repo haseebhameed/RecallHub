@@ -3,9 +3,9 @@ import { getPublicSupabaseConfig } from "./config";
 
 export function createAdminClient() {
   const { NEXT_PUBLIC_SUPABASE_URL } = getPublicSupabaseConfig();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceRoleKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY is required for trusted import processing.");
-  return createClient(NEXT_PUBLIC_SUPABASE_URL, serviceRoleKey, {
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!secretKey) throw new Error("SUPABASE_SECRET_KEY is required for trusted import processing.");
+  return createClient(NEXT_PUBLIC_SUPABASE_URL, secretKey, {
     auth: { autoRefreshToken: false, detectSessionInUrl: false, persistSession: false },
   });
 }

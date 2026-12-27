@@ -57,7 +57,7 @@ export type ImportRunSummary = Pick<
   | "completed_at"
 >;
 
-export type ImportJobSummary = Pick<Tables<"import_jobs">, "id" | "import_run_id" | "status" | "processed_items" | "total_items" | "attempts" | "last_error_summary" | "created_at" | "updated_at">;
+export type ImportJobSummary = Pick<Tables<"import_jobs">, "id" | "import_run_id" | "status" | "processed_items" | "total_items" | "attempts" | "lease_expires_at" | "last_error_summary" | "created_at" | "updated_at">;
 
 export type ImportWorkspace = { runs: ImportRunSummary[]; jobs: ImportJobSummary[]; truncated: boolean };
 
@@ -493,7 +493,7 @@ export async function getConversationDetail(
 export async function getImportWorkspace(context: OwnerDataContext): Promise<ImportWorkspace> {
   const [runs, jobs] = await Promise.all([
     context.supabase.from("import_runs").select("id,source_kind,status,total_files,processed_files,failed_files,created_at,completed_at").eq("owner_id", context.ownerId).order("created_at", { ascending: false }).limit(101),
-    context.supabase.from("import_jobs").select("id,import_run_id,status,processed_items,total_items,attempts,last_error_summary,created_at,updated_at").eq("owner_id", context.ownerId).order("created_at", { ascending: false }).limit(101),
+    context.supabase.from("import_jobs").select("id,import_run_id,status,processed_items,total_items,attempts,lease_expires_at,last_error_summary,created_at,updated_at").eq("owner_id", context.ownerId).order("created_at", { ascending: false }).limit(101),
   ]);
   if (runs.error || jobs.error) throw repositoryFailure();
   return { runs: (runs.data ?? []).slice(0, 100), jobs: (jobs.data ?? []).slice(0, 100), truncated: (runs.data?.length ?? 0) > 100 || (jobs.data?.length ?? 0) > 100 };
