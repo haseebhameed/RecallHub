@@ -1,7 +1,7 @@
 # Testing and verification plan
 
 ## Distinguish verification levels
-A documented feature is not implemented. SDK import/compile tests are not actual remote integration. A mocked integration is not live. Local feature success is not deployed success. Report environment, command, result, date, fixture type, failures and missing credentials. The Phase 1 foundation now has local migration/rollback, 104 pgTAP schema/RLS assertions, a real-browser authentication flow and real local Storage API isolation tests; import parsing, remaining domain schema/application repositories, hosted Supabase, embedding/transcription, Vercel build and deployment remain pending.
+A documented feature is not implemented. SDK import/compile tests are not actual remote integration. A mocked integration is not live. Local feature success is not deployed success. Report environment, command, result, date, fixture type, failures and missing credentials. The Phase 1 foundation now has local migration/rollback and 156 pgTAP schema/RLS assertions; import parsing, taxonomy/media UI, remaining domain repositories, hosted Supabase, model integrations and deployment remain pending.
 
 ## Suites (proposed standard scripts, align package manifest)
 - `lint`, `typecheck`, unit test and production `build` on every change; `test:integration` against authorized local/staging; `test:e2e` Playwright user flows; `test:search` labeled ranking suite and `test:memory` protection regressions. CI pins runtime/package manager; no live secret exposure to untrusted PRs. Keep fixtures synthetic/privacy-safe.
@@ -18,6 +18,8 @@ Storage evidence completed on 2026-12-27: a fresh local migration created two pr
 Import provenance evidence completed on 2026-12-27: a fresh local migration created server-managed import runs, file manifests and conversation source identities. Thirty-five new pgTAP assertions (79 total) proved table/RLS/grant posture, anonymous and cross-owner denial, owner read isolation, client write/delete denial, composite parent ownership, idempotency/source uniqueness, SHA-256/count checks, traversal rejection and required missing-file explanations. The empty synthetic rollback removed exactly the three tables, zero-state was verified, and a full replay plus schema lint, all database tests and the real Storage API regression passed. This does not test ZIP/JSON parsing, branches/messages/revisions, reimport history, tombstones, resumability, hosted Supabase or real user data.
 
 Message revision evidence completed on 2026-12-27: 25 new pgTAP assertions (104 total) proved read-only owner isolation, same-conversation parent topology, preserved branches, multiple immutable revisions, a single current revision, uniqueness/hash checks, and cross-owner denial. The empty synthetic rollback removed revisions before messages, zero-state was verified and all migrations replayed. This does not test an actual export parser, reimport transition transaction, tombstones, attachments or chat-viewer UI.
+
+Taxonomy and asset evidence completed on 2026-12-27: 52 new assertions (156 total) proved hierarchy cycles/duplicates blocked, owner-filtered breadcrumbs, one primary category, tag normalization, private asset/source/derivative isolation, same-owner hash deduplication and explicit missing states. Both empty synthetic rollbacks, zero-state checks and full replays passed. No actual upload/parser/OCR/gallery/search behavior is claimed.
 
 ## Developer Workspace Hub suites
 

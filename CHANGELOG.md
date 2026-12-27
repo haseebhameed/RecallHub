@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Phase 1 taxonomy and asset metadata foundations (unreleased)
+- Added owner-scoped category trees, cycle/depth prevention, normalized tags, one primary plus secondary conversation assignments, and a security-invoker breadcrumb view. Added 28 assertions.
+- Added private original asset metadata, source links to imports/conversations/message revisions, versioned derivative metadata, owner-scoped hash deduplication and honest missing-file states. Added 24 assertions.
+- Both empty synthetic rollbacks and full migration replays passed; the database suite now has 156 assertions. Owner visual evidence also verified hosted CI green for message revision commit `a03561c` and all six visible runs.
+
 ## 2026-12-27 — Phase 1 message revision foundation (unreleased)
 - Added stable message nodes with same-owner/same-conversation parent links, explicit branch keys, roles, sequence positions and first-seen import provenance.
 - Added append-only content revisions with owner/message/import references, revision and hash uniqueness, preserved JSON/text/timestamps, and a database-enforced single current revision while retaining history.

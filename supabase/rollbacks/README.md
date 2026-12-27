@@ -9,3 +9,7 @@ The private Storage foundation rollback is deliberately two-stage because Supaba
 The import provenance foundation rollback drops `conversations`, then `import_files`, then `import_runs`. It is valid only after confirming no later message, evidence, search, asset or job tables depend on these records. It does not remove source objects from Storage.
 
 The message revision foundation rollback drops immutable `message_revisions` before stable `messages`. It is valid only before later evidence, search, asset or extracted-domain records reference either table.
+
+The taxonomy foundation rollback removes the breadcrumb view, conversation tag/category links, tags, categories and the private cycle-prevention trigger function in dependency order. It is valid only before later search or domain records depend on taxonomy IDs.
+
+The asset metadata foundation rollback removes derivatives, source links and original metadata in dependency order. It never removes objects from either private Storage bucket; hosted/data-bearing rollback requires separately reviewed reference and erasure handling.

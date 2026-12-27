@@ -12,9 +12,9 @@ Migration `20261225203720_create_private_owner_foundation.sql` implements owner 
 | import_runs/import_files | Implemented foundation: source kind/account key, status, owner-scoped idempotency, bounded counts/bytes, hashes, timing/errors, private archive and validated file manifest references. Resumable job leases/cursors and archive retention policy remain pending. |
 | conversations | Implemented foundation: canonical owner/source identity, title/source timestamps, untrusted source URL metadata, raw import references, hash and full/partial flag. Lifecycle/archive/trash and immutable message revisions remain pending. |
 | messages/message_revisions | Implemented foundation: owner/conversation/import FKs, external identity, same-conversation parent/branch, role/order, immutable JSON/text/timestamp/hash revisions and one current designation. Parser-driven reimport transitions and tombstones remain pending. |
-| categories | owner, parent_id, name/slug, canonical path, active, kind; prevent hierarchy cycles |
-| category_links/tags/tag_links | entity, category/tag, reason, primary flag, confidence, confirmed_by_user; no duplicate assignment |
-| assets/asset_links/asset_derivatives | private bucket/object key, hash, mime, size, dimensions, original name, origin, missing flag, reference owner/link, thumbnail/OCR/version, source page/message |
+| categories | Implemented: same-owner hierarchy, name/slug/kind/active, duplicate sibling prevention, bounded cycle protection and security-invoker breadcrumb paths. |
+| conversation_category_links/tags/conversation_tag_links | Implemented first target: one primary plus secondary conversation categories/tags, reasons/confidence/user-confirmation and duplicate/cross-owner prevention. Additional entity targets remain pending. |
+| assets/asset_links/asset_derivatives | Implemented foundation: private bucket/object key, hash, mime/size/dimensions/pages, original name/origin/missing reason, import/conversation/message-revision source links and versioned thumbnail/OCR/caption/preview metadata. |
 | knowledge_records | entity kind, canonical title/value, normalized value/unit/currency, state, confidence, source verification, owning topic, revision, manual protection |
 | evidence_links | record/version/chunk/entity FK, source message revision or document/page/span/asset, exact quote, location, hash, created by processor; preserve provenance |
 | topics/topic_links | canonical topic, relation type, source, suggested/approved, confidence; cross-chat relation not destructive merge |
