@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { signOut } from "../actions";
 
-export function HubSidebar({ current }: { current: "overview" | "categories" | "chats" | "imports" }) {
+export function HubSidebar({ current }: { current: "overview" | "categories" | "chats" | "imports" | "search" }) {
   return (
     <aside className="dashboard-sidebar" aria-label="Primary navigation">
       <a className="dashboard-brand" href="/hub" aria-label="RecallHub dashboard">
@@ -13,6 +13,7 @@ export function HubSidebar({ current }: { current: "overview" | "categories" | "
         <a href="/hub/categories" aria-current={current === "categories" ? "page" : undefined}><span aria-hidden="true">◇</span>Categories</a>
         <Link href="/hub/chats" aria-current={current === "chats" ? "page" : undefined}><span aria-hidden="true">▤</span>Chats</Link>
         <Link href="/hub/imports" aria-current={current === "imports" ? "page" : undefined}><span aria-hidden="true">⇩</span>Imports</Link>
+        <Link href="/hub/search" aria-current={current === "search" ? "page" : undefined}><span aria-hidden="true">⌕</span>Search</Link>
       </nav>
       <div className="sidebar-footer">
         <p><span className="privacy-dot" aria-hidden="true" /> Owner-only data</p>

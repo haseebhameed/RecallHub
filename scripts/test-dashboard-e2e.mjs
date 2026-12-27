@@ -268,7 +268,7 @@ try {
   await waitForServer();
 
   const playwrightCli = resolve("node_modules/@playwright/test/cli.js");
-  const browserTest = spawnSync(process.execPath, [playwrightCli, "test", "--workers=1", "tests/e2e/dashboard.spec.ts", "tests/e2e/categories.spec.ts", "tests/e2e/conversation-viewer.spec.ts", "tests/e2e/imports.spec.ts"], {
+  const browserTest = spawnSync(process.execPath, [playwrightCli, "test", "--workers=1", "tests/e2e/dashboard.spec.ts", "tests/e2e/categories.spec.ts", "tests/e2e/conversation-viewer.spec.ts", "tests/e2e/imports.spec.ts", "tests/e2e/exact-search.spec.ts"], {
     cwd: process.cwd(),
     encoding: "utf8",
     maxBuffer: 4 * 1024 * 1024,

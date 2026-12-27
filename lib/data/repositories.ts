@@ -61,6 +61,11 @@ export type ImportJobSummary = Pick<Tables<"import_jobs">, "id" | "import_run_id
 
 export type ImportWorkspace = { runs: ImportRunSummary[]; jobs: ImportJobSummary[]; truncated: boolean };
 
+export type ExactSearchResult = {
+  result_type: string; result_id: string; conversation_id: string; title: string; snippet: string;
+  source_created_at: string | null; exact_score: number; evidence_revision_id: string | null; is_current: boolean;
+};
+
 export type DashboardSnapshot = {
   counts: {
     conversations: number;
@@ -492,4 +497,10 @@ export async function getImportWorkspace(context: OwnerDataContext): Promise<Imp
   ]);
   if (runs.error || jobs.error) throw repositoryFailure();
   return { runs: (runs.data ?? []).slice(0, 100), jobs: (jobs.data ?? []).slice(0, 100), truncated: (runs.data?.length ?? 0) > 100 || (jobs.data?.length ?? 0) > 100 };
+}
+
+export async function exactSearch(context: OwnerDataContext, query: string): Promise<ExactSearchResult[]> {
+  const result = await context.supabase.rpc("exact_search", { p_query: query, p_limit: 50, p_offset: 0 });
+  if (result.error) throw repositoryFailure();
+  return result.data ?? [];
 }

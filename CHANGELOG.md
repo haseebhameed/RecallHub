@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 — Phase 3 deterministic exact search (unreleased)
+- Added an authenticated security-invoker RPC and private Search UI for exact conversation titles, external source IDs, amounts, model names and phrases across current plus preserved historical message revisions.
+- Added deterministic scoring, owner/RLS isolation, 50-result bounds, honest no-match/history labels and direct links that open the cited source revision; no AI or unsupported semantic expansion is used.
+- Fresh migration replay, 211 pgTAP assertions, 33 unit tests, a 5/5 labeled exact micro-baseline (53.1 ms local maximum) and six authenticated browser flows passed. Multilingual FTS/fuzzy/semantic/RRF and hosted/scale benchmarks remain pending.
+
 ## 2026-12-28 — Phase 2 bounded import processing (unreleased)
 - Added official ChatGPT export ZIP/`conversations.json` validation with archive path, count, expanded-size and compression-ratio limits; originals are retained once in private Storage and duplicate owner/account/archive imports are rejected.
 - Added owner-readable, trusted-worker-managed durable jobs with 25-conversation cursors, progress/errors, retry/continue UI and idempotent conversation/message upserts. Transactional revision ingestion preserves changed content history and exactly one current revision.

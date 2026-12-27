@@ -388,6 +388,10 @@ isOneToOne: true
             "ingest_message_revision": {
               Args: { p_content_json: Json; p_content_sha256: string; p_extracted_text: string | null; p_import_run_id: string; p_message_id: string; p_owner_id: string; p_source_created_at: string | null }
               Returns: string
+            },
+            "exact_search": {
+              Args: { p_limit?: number; p_offset?: number; p_query: string }
+              Returns: { conversation_id: string; evidence_revision_id: string | null; exact_score: number; is_current: boolean; result_id: string; result_type: string; snippet: string; source_created_at: string | null; title: string }[]
             }
           }
           Enums: {
