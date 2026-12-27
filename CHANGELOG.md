@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 — Phase 2 bounded import processing (unreleased)
+- Added official ChatGPT export ZIP/`conversations.json` validation with archive path, count, expanded-size and compression-ratio limits; originals are retained once in private Storage and duplicate owner/account/archive imports are rejected.
+- Added owner-readable, trusted-worker-managed durable jobs with 25-conversation cursors, progress/errors, retry/continue UI and idempotent conversation/message upserts. Transactional revision ingestion preserves changed content history and exactly one current revision.
+- Fresh migration replay, 196 pgTAP assertions, 31 unit tests and five authenticated browser flows passed with disposable synthetic data. The 4 MiB Route Handler limit, lack of attachment ingestion, authorized real-export test and unverified hosted execution remain explicit.
+
 ## 2026-12-27 — Phase 1 source-preserving conversation viewer (unreleased)
 - Added private conversation navigation and detail views with source identity/timestamps, ordered message roles/branches, explicit current content and expandable immutable revision history.
 - Added category/tag context and linked asset metadata, including honest missing-original explanations. Viewer queries are bounded, fixed-field, owner-filtered and protected by existing RLS; no source mutation or deletion was introduced.

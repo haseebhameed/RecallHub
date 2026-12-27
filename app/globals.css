@@ -249,3 +249,13 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+.import-panel, .import-history { margin-top: 1.25rem; }
+.import-form { display: grid; gap: 1rem; max-width: 42rem; }
+.import-form label { display: grid; gap: .45rem; font-weight: 700; }
+.import-form input { border: 1px solid #d8dce5; border-radius: .65rem; padding: .75rem; background: #fff; color: inherit; }
+.import-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.import-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid #e1e4eb; }
+.import-list li > div { display: grid; gap: .25rem; }
+.import-list span, .import-list small { color: #596275; }
+.form-notice { padding: .85rem 1rem; border-radius: .7rem; background: #edf8f2; border: 1px solid #b9e4cb; }

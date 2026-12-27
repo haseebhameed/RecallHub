@@ -69,7 +69,20 @@ async function removeFixtures() {
   const users = [user, emptyUser].filter(Boolean);
   if (users.length === 0) return;
   const ownerIds = users.map((item) => item.id);
-  const tables = ["asset_links", "conversation_tag_links", "conversation_category_links", "message_revisions", "messages", "assets", "tags", "categories", "conversations", "import_runs", "profiles"];
+  for (const ownerId of ownerIds) {
+    const folders = await admin.storage.from("source-originals").list(`${ownerId}/imports`);
+    if (folders.error) throw folders.error;
+    for (const folder of folders.data) {
+      const objects = await admin.storage.from("source-originals").list(`${ownerId}/imports/${folder.name}`);
+      if (objects.error) throw objects.error;
+      const paths = objects.data.map((object) => `${ownerId}/imports/${folder.name}/${object.name}`);
+      if (paths.length > 0) {
+        const removed = await admin.storage.from("source-originals").remove(paths);
+        if (removed.error) throw removed.error;
+      }
+    }
+  }
+  const tables = ["asset_links", "conversation_tag_links", "conversation_category_links", "message_revisions", "messages", "assets", "tags", "categories", "conversations", "import_jobs", "import_files", "import_runs", "profiles"];
   for (const table of tables) {
     const column = table === "profiles" ? "id" : "owner_id";
     const result = await admin.from(table).delete().in(column, ownerIds);
@@ -246,6 +259,7 @@ try {
       ...process.env,
       NEXT_PUBLIC_SUPABASE_URL: apiUrl,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
+      SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -254,7 +268,7 @@ try {
   await waitForServer();
 
   const playwrightCli = resolve("node_modules/@playwright/test/cli.js");
-  const browserTest = spawnSync(process.execPath, [playwrightCli, "test", "--workers=1", "tests/e2e/dashboard.spec.ts", "tests/e2e/categories.spec.ts", "tests/e2e/conversation-viewer.spec.ts"], {
+  const browserTest = spawnSync(process.execPath, [playwrightCli, "test", "--workers=1", "tests/e2e/dashboard.spec.ts", "tests/e2e/categories.spec.ts", "tests/e2e/conversation-viewer.spec.ts", "tests/e2e/imports.spec.ts"], {
     cwd: process.cwd(),
     encoding: "utf8",
     maxBuffer: 4 * 1024 * 1024,

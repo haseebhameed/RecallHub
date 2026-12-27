@@ -219,6 +219,26 @@ isOneToOne: false
       referencedColumns: ["owner_id","id"]
     }
                   ]
+                },"import_jobs": {
+                  Row: {
+                    "attempts": number,"created_at": string,"cursor_position": number,"id": string,"import_run_id": string,"last_error_code": string | null,"last_error_summary": string | null,"lease_expires_at": string | null,"lease_token": string | null,"owner_id": string,"processed_items": number,"status": string,"total_items": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"created_at"?: string,"cursor_position"?: number,"id"?: string,"import_run_id": string,"last_error_code"?: string | null,"last_error_summary"?: string | null,"lease_expires_at"?: string | null,"lease_token"?: string | null,"owner_id": string,"processed_items"?: number,"status"?: string,"total_items"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"created_at"?: string,"cursor_position"?: number,"id"?: string,"import_run_id"?: string,"last_error_code"?: string | null,"last_error_summary"?: string | null,"lease_expires_at"?: string | null,"lease_token"?: string | null,"owner_id"?: string,"processed_items"?: number,"status"?: string,"total_items"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "import_jobs_owner_run_fkey"
+      columns: ["owner_id","import_run_id"]
+isOneToOne: true
+      referencedRelation: "import_runs"
+      referencedColumns: ["owner_id","id"]
+    }
+                  ]
                 },"import_runs": {
                   Row: {
                     "archive_bucket": string | null,"archive_object_path": string | null,"archive_sha256": string | null,"completed_at": string | null,"created_at": string,"failed_files": number,"id": string,"idempotency_key": string,"invalid_files": number,"last_error_code": string | null,"last_error_summary": string | null,"missing_files": number,"owner_id": string,"processed_files": number,"source_account_key": string,"source_kind": string,"started_at": string | null,"status": string,"total_bytes": number,"total_files": number,"updated_at": string,"valid_files": number
@@ -365,7 +385,10 @@ isOneToOne: true
                 }
           }
           Functions: {
-            [_ in never]: never
+            "ingest_message_revision": {
+              Args: { p_content_json: Json; p_content_sha256: string; p_extracted_text: string | null; p_import_run_id: string; p_message_id: string; p_owner_id: string; p_source_created_at: string | null }
+              Returns: string
+            }
           }
           Enums: {
             [_ in never]: never
