@@ -85,6 +85,9 @@ jobs:
       - name: Run private Storage API isolation tests
         run: npm run test:storage
 
+      - name: Run owner-scoped data repository integration tests
+        run: npm run test:integration
+
       - name: Stop local Supabase stack
         if: always()
         run: npm run db:stop

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Phase 1 private server data layer (unreleased)
+- Added verified-owner, read-only repositories and private Next.js endpoints for conversations, category breadcrumbs, tags and asset metadata. Queries use fixed columns, deterministic bounded pagination, explicit owner predicates and RLS; responses are private/no-store and omit source hashes, source URLs and Storage paths.
+- Added pagination/error-contract unit tests and a real local Supabase integration suite with two disposable owners. Owner-only results, deterministic paging, field minimization and mismatched-owner RLS denial passed; CI now runs this integration after database/Storage gates.
+- Recorded owner visual confirmation that hosted CI passed for taxonomy/asset commit `0ad01ae`. No dashboard, parser, search, mutations, signed media or hosted database behavior is claimed.
+
 ## 2026-12-27 — Phase 1 taxonomy and asset metadata foundations (unreleased)
 - Added owner-scoped category trees, cycle/depth prevention, normalized tags, one primary plus secondary conversation assignments, and a security-invoker breadcrumb view. Added 28 assertions.
 - Added private original asset metadata, source links to imports/conversations/message revisions, versioned derivative metadata, owner-scoped hash deduplication and honest missing-file states. Added 24 assertions.

@@ -18,7 +18,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run tests/unit",
     "test:db": "supabase test db --network-id recallhub-local",
     "test:storage": "node scripts/test-storage-integration.mjs",
     "test:watch": "vitest",

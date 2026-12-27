@@ -1,6 +1,10 @@
 # Proposed application API and data contracts
 
-This is a logical API baseline, not an implemented public endpoint. Final routes and names may be refined during Phase 0 within approved architecture. Next.js Route Handlers or authorized server actions, Zod schemas, typed Supabase RPCs; no secrets to browser. All owner identity from authenticated session, not trusted payload. No unauthenticated routes for private data. Pagination/cursors; stable errors `{code,message,retryable,requestId}` without sensitive payload; 401/403/404/409/422/429/500 as applicable. Mutation idempotency keys and optimistic revision/version checks. Worker routes protected separately. AI output untrusted.
+This is the logical API baseline plus the explicitly identified implemented subset. Routes not marked implemented remain proposals. Next.js Route Handlers or authorized server actions, Zod schemas, typed Supabase RPCs; no secrets to browser. All owner identity comes from the verified authenticated session, not a trusted payload. No unauthenticated routes for private data. Pagination/cursors; stable errors without sensitive payload; 401/403/404/409/422/429/500 as applicable. Mutation idempotency keys and optimistic revision/version checks. Worker routes protected separately. AI output untrusted.
+
+## Implemented private read subset
+
+`GET /api/hub/conversations`, `/api/hub/categories`, `/api/hub/tags`, and `/api/hub/assets` are request-time Node Route Handlers. They verify Supabase JWT claims, derive the owner UUID from `sub`, use the authenticated request-scoped client, apply an explicit owner filter and remain subject to RLS. Only fixed metadata columns are returned; source hashes, Storage object paths and untrusted source URLs are omitted. `page` defaults to 1, `pageSize` defaults to 25 and is capped at 100; both must be positive decimal integers and repeated or unknown parameters fail with 400. Responses are `private, no-store`. Errors currently use `{error:{code,message}}`; request IDs/retry metadata remain pending a later operational API increment. These endpoints are read-only and do not imply parser, dashboard, search, mutation or signed-media behavior.
 
 | Endpoint (proposed) | Contract |
 |---|---|
