@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Phase 1 message revision foundation (unreleased)
+- Added stable message nodes with same-owner/same-conversation parent links, explicit branch keys, roles, sequence positions and first-seen import provenance.
+- Added append-only content revisions with owner/message/import references, revision and hash uniqueness, preserved JSON/text/timestamps, and a database-enforced single current revision while retaining history.
+- Added 25 pgTAP assertions, bringing the database suite to 104. Fresh replay, schema lint, empty synthetic rollback/zero-state/replay and full local application gates passed. Parsing and reimport/tombstone behavior remain pending.
+
 ## 2026-12-27 — Phase 1 import provenance foundation (unreleased)
 - Added server-managed `import_runs`, `import_files`, and `conversations` metadata for supported official export imports. Owner idempotency keys, source identities, SHA-256 formats, bounded counts, owner-first private object paths, safe relative manifest paths, and parent ownership are database constrained.
 - Authenticated owners receive read-only access to their own provenance rows. Trusted import workers own writes; anonymous access, cross-owner attachment, direct source rewriting, and direct deletion are denied so later versioning and memory-protection workflows cannot be bypassed.

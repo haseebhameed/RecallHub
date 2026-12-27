@@ -233,6 +233,135 @@ export type Database = {
           },
         ];
       };
+      message_revisions: {
+        Row: {
+          content_json: NonNullable<Json>;
+          content_sha256: string;
+          created_at: string;
+          extracted_text: string | null;
+          id: string;
+          import_run_id: string;
+          is_current: boolean;
+          message_id: string;
+          observed_at: string;
+          owner_id: string;
+          revision_number: number;
+          source_created_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_json: NonNullable<Json>;
+          content_sha256: string;
+          created_at?: string;
+          extracted_text?: string | null;
+          id?: string;
+          import_run_id: string;
+          is_current?: boolean;
+          message_id: string;
+          observed_at?: string;
+          owner_id: string;
+          revision_number: number;
+          source_created_at?: string | null;
+        };
+        Update: {
+          content_json?: NonNullable<Json>;
+          content_sha256?: string;
+          created_at?: string;
+          extracted_text?: string | null;
+          id?: string;
+          import_run_id?: string;
+          is_current?: boolean;
+          message_id?: string;
+          observed_at?: string;
+          owner_id?: string;
+          revision_number?: number;
+          source_created_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "message_revisions_owner_import_fkey";
+            columns: ["owner_id", "import_run_id"];
+            isOneToOne: false;
+            referencedRelation: "import_runs";
+            referencedColumns: ["owner_id", "id"];
+          },
+          {
+            foreignKeyName: "message_revisions_owner_message_fkey";
+            columns: ["owner_id", "message_id"];
+            isOneToOne: false;
+            referencedRelation: "messages";
+            referencedColumns: ["owner_id", "id"];
+          },
+        ];
+      };
+      messages: {
+        Row: {
+          branch_key: string;
+          conversation_id: string;
+          created_at: string;
+          external_message_id: string;
+          first_seen_import_run_id: string;
+          id: string;
+          owner_id: string;
+          parent_message_id: string | null;
+          role: string;
+          sequence_index: number;
+          source_created_at: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          branch_key?: string;
+          conversation_id: string;
+          created_at?: string;
+          external_message_id: string;
+          first_seen_import_run_id: string;
+          id?: string;
+          owner_id: string;
+          parent_message_id?: string | null;
+          role: string;
+          sequence_index: number;
+          source_created_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          branch_key?: string;
+          conversation_id?: string;
+          created_at?: string;
+          external_message_id?: string;
+          first_seen_import_run_id?: string;
+          id?: string;
+          owner_id?: string;
+          parent_message_id?: string | null;
+          role?: string;
+          sequence_index?: number;
+          source_created_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "messages_owner_conversation_fkey";
+            columns: ["owner_id", "conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["owner_id", "id"];
+          },
+          {
+            foreignKeyName: "messages_owner_import_fkey";
+            columns: ["owner_id", "first_seen_import_run_id"];
+            isOneToOne: false;
+            referencedRelation: "import_runs";
+            referencedColumns: ["owner_id", "id"];
+          },
+          {
+            foreignKeyName: "messages_parent_same_conversation_fkey";
+            columns: ["owner_id", "conversation_id", "parent_message_id"];
+            isOneToOne: false;
+            referencedRelation: "messages";
+            referencedColumns: ["owner_id", "conversation_id", "id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;

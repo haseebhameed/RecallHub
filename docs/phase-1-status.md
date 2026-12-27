@@ -13,20 +13,22 @@ Last updated: 2026-12-27 (Asia/Karachi)
 - Request-scoped browser/server Supabase clients, Next.js 16 session Proxy, private sign-in, safe PKCE callback, protected `/hub` shell and sign-out are implemented. Public signup is not exposed.
 - Private `source-originals` and `derived-assets` buckets use owner-first paths. Authenticated clients may create only their own immutable originals; trusted processing owns derivative writes. Owner and cross-owner reads, signed URL authorization, blocked overwrite/delete and blocked client derivative writes are verified through the real local Storage API.
 - Server-managed `import_runs`, `import_files`, and `conversations` preserve import/source identity. Owners have read-only access to their own metadata; composite ownership, idempotency, hashes, safe manifest paths and canonical source identity are database constrained.
+- Stable `messages` preserve parent/branch topology and `message_revisions` append content history with exactly one current designation; owners cannot rewrite or delete either directly.
 
 ## Verification evidence
 
 | Check | Result |
 |---|---|
 | Fresh `supabase db reset` | Passed locally; migration and empty synthetic seed applied |
-| `npm run test:db` | Passed: 3 files, 79 assertions |
+| `npm run test:db` | Passed: 4 files, 104 assertions |
 | `npm run test:storage` | Passed against local Storage API with two disposable synthetic owners; originals/derivatives cleaned up afterward |
 | `npm run db:lint` | Passed for RecallHub-owned `public` and `private` schemas with fail-on-warning |
 | Cross-owner isolation | Passed with three synthetic `.invalid` identities |
 | Owner foundation rollback | Passed locally: both tables, helper function and private schema removed |
 | Storage rollback | Passed locally: empty-bucket guard, policy removal, official API bucket removal and zero-object verification |
 | Import provenance rollback | Passed locally on empty synthetic tables: exactly `conversations`, `import_files`, and `import_runs` removed; Storage unchanged |
-| Replay after rollback | Passed; all three migrations, schema lint, all 79 assertions and Storage API integration passed again |
+| Message revision rollback | Passed locally on empty synthetic tables: revisions removed before messages; zero-state verified |
+| Replay after rollback | Passed; all four migrations, schema lint and all 104 assertions passed again |
 | Auth unit tests | Passed: unsafe external redirects rejected, safe internal continuation preserved, sign-in input validated, loopback-only HTTP accepted for local Supabase |
 | Local auth browser E2E | Passed in pinned Chromium: anonymous denial, generic wrong-password failure, successful sign-in, protected render, sign-out and post-sign-out denial |
 | Production build | Passed with non-secret placeholder public configuration; Proxy and all auth routes compiled |
