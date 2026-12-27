@@ -15,3 +15,5 @@ The taxonomy foundation rollback removes the breadcrumb view, conversation tag/c
 The asset metadata foundation rollback removes derivatives, source links and original metadata in dependency order. It never removes objects from either private Storage bucket; hosted/data-bearing rollback requires separately reviewed reference and erasure handling.
 
 The original upload size rollback clears the `source-originals` bucket limit. It changes no objects, but afterwards only the project-wide limit applies to direct uploads.
+
+The hybrid lexical search rollback removes the search functions, triggers, vocabulary and `search_chunks`. All of it is derived from preserved titles and message revisions, and reapplying the migration rebuilds it. The web application requires `hybrid_search`, so deploy a compatible application version first.

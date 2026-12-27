@@ -1,0 +1,20 @@
+-- Removes only the derived index and its functions. Conversations and revisions are unchanged.
+drop function if exists public.hybrid_search(text, integer, integer, uuid, uuid, timestamptz, timestamptz, boolean);
+drop function if exists private.search_candidates(text, uuid, uuid, timestamptz, timestamptz, boolean);
+drop trigger if exists message_revisions_index_text on public.message_revisions;
+drop trigger if exists conversations_index_title_update on public.conversations;
+drop trigger if exists conversations_index_title_insert on public.conversations;
+drop function if exists private.index_message_revision();
+drop function if exists private.index_conversation_title();
+drop table if exists public.search_chunks;
+drop function if exists private.add_search_terms();
+drop function if exists private.remove_search_terms();
+drop table if exists private.search_terms;
+drop function if exists private.is_correctable_term(text);
+drop function if exists private.search_chunk_text(text);
+drop function if exists private.search_query_terms(text);
+drop function if exists private.search_vector(text);
+drop function if exists private.search_split(text);
+drop function if exists private.search_skeleton(text);
+drop function if exists private.search_normalize(text);
+revoke usage on schema private from authenticated;

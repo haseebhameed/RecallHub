@@ -1,6 +1,6 @@
 # Hosted integration checklist
 
-Status 2026-12-28: not started. Local work for locked task 8 is complete; nothing below has been run against a hosted service.
+Status 2026-12-28: the Free-plan `RecallHub` project exists in Mumbai and is linked, and the migration dry run passed. Migrations, Authentication and Storage settings, API keys, the owner account and Vercel are still pending.
 
 Never paste keys, passwords or tokens into chat, commits, screenshots or issues. Enter them only in the Supabase CLI prompt, the Vercel dashboard or a local `.env.local`.
 
@@ -27,7 +27,7 @@ npx supabase link
 npx supabase db push --remote --dry-run
 ```
 
-Check that the dry run names the intended project and lists exactly the ten files in `supabase/migrations`. Only then run:
+Check that the dry run names the intended project and lists exactly the eleven files in `supabase/migrations`. Only then run:
 
 ```powershell
 npx supabase db push --remote

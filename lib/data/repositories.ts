@@ -1,4 +1,5 @@
-import type { Tables } from "@/src/types/database";
+import type { SearchRequest } from "@/lib/search/validation";
+import type { Database, Tables } from "@/src/types/database";
 import { repositoryFailure } from "./errors";
 import type { OwnerDataContext } from "./owner-context";
 import type { Pagination } from "./pagination";
@@ -60,6 +61,8 @@ export type ImportRunSummary = Pick<
 export type ImportJobSummary = Pick<Tables<"import_jobs">, "id" | "import_run_id" | "status" | "processed_items" | "total_items" | "attempts" | "lease_expires_at" | "last_error_summary" | "created_at" | "updated_at">;
 
 export type ImportWorkspace = { runs: ImportRunSummary[]; jobs: ImportJobSummary[]; truncated: boolean };
+
+export type HybridSearchResult = Database["public"]["Functions"]["hybrid_search"]["Returns"][number];
 
 export type ExactSearchResult = {
   result_type: string; result_id: string; conversation_id: string; title: string; snippet: string;
@@ -497,6 +500,20 @@ export async function getImportWorkspace(context: OwnerDataContext): Promise<Imp
   ]);
   if (runs.error || jobs.error) throw repositoryFailure();
   return { runs: (runs.data ?? []).slice(0, 100), jobs: (jobs.data ?? []).slice(0, 100), truncated: (runs.data?.length ?? 0) > 100 || (jobs.data?.length ?? 0) > 100 };
+}
+
+export async function hybridSearch(context: OwnerDataContext, request: SearchRequest): Promise<HybridSearchResult[]> {
+  const result = await context.supabase.rpc("hybrid_search", {
+    p_query: request.query,
+    p_limit: 50,
+    p_category_id: request.categoryId,
+    p_tag_id: request.tagId,
+    p_from: request.from,
+    p_to: request.before,
+    p_current_only: request.currentOnly,
+  });
+  if (result.error) throw repositoryFailure();
+  return result.data ?? [];
 }
 
 export async function exactSearch(context: OwnerDataContext, query: string): Promise<ExactSearchResult[]> {

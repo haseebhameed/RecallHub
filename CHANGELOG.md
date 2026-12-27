@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-28 — Hosted Supabase project created (unreleased)
+- Created and linked an empty Free-plan project in Mumbai (`ap-south-1`). The migration dry run passed; no schema, account, key or data has been added yet.
+
+## 2026-12-28 — Multilingual lexical search (unreleased)
+- Added smart matching to `/hub/search`: exact phrases, words, typing errors, and shared spellings across Urdu, Hindi, Roman Urdu and English. Amounts and model numbers must still match exactly. Results state why they matched and show category, date, version state and a source link.
+- Added category, tag, date-range and current-version filters. The previous exact search remains available under Matching.
+- New and existing messages and titles are indexed inside PostgreSQL by migration `20261228090000_create_hybrid_lexical_search.sql`. No AI provider or key is used.
+- Not included: search by meaning, voice input and answered questions. Only the first 1,000,000 characters of a single message are indexed by smart matching.
+
 ## 2026-12-28 — Direct resumable import uploads (unreleased)
 - Replaced the 4 MiB form upload with on-device validation and direct resumable upload to private Storage, limited to 50 MB. The server verifies the stored bytes again before import; pausing, interruption and page reload are recoverable.
 - Import processing now holds an exclusive lease, saves progress after every conversation and continues automatically. Previously, a terminated request left a job without a way to continue, and an interrupted duplicate was reported as already imported.

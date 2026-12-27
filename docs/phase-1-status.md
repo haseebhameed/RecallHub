@@ -22,7 +22,7 @@ Last updated: 2026-12-28 (Asia/Karachi)
 - `/hub/chats` and `/hub/chats/[id]` render owner-only conversation lists, ordered message branches, explicit current and preserved historical revisions, taxonomy context and linked asset/missing evidence without rewriting sources.
 
 - `/hub/imports` validates official exports on the device, uploads originals up to 50 MB directly to private Storage with resume, verifies them again on the server and processes them under an exclusive lease with a durable cursor.
-- `/hub/search` provides deterministic exact search with links to source evidence.
+- `/hub/search` provides multilingual lexical search with filters, plus deterministic exact search, with links to source evidence.
 - Sign-in creates a missing owner profile. Creating the account itself remains a manual step.
 
 ## Verification evidence

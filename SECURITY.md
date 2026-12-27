@@ -24,3 +24,9 @@
 - Wrong/stale/offline/revoked devices, expired/replayed requests, moved paths, unavailable sessions and capability mismatches fail closed with a visible outcome. No pending command launches after reconnect without a fresh action.
 - Checkpoint/hibernation is review-first. Detect and disclose dirty buffers, Git changes, active AI/terminal tasks and processes as available; unknown is not safe. Never force-kill, save, commit, stash, reset, checkout, discard, stop jobs or claim live-process restoration without a separately approved and tested action.
 - Test cross-owner/device isolation, revocation, replay/expiry, malicious names/arguments, traversal and Windows symlink/junction/reparse points, wrong worktree, stale mapping, offline idempotency and privacy exclusions using synthetic projects first.
+
+## Search candidate boundary
+
+`private.search_candidates` is a `SECURITY DEFINER` function, because row-level security prevents PostgreSQL from using the text indexes. It takes the owner only from `auth.uid()`, accepts no owner argument, uses a fixed `search_path` and returns record IDs, scores and match labels, never text. `public.hybrid_search` is `SECURITY INVOKER` and re-reads every result under RLS. The `authenticated` role has `USAGE` on the `private` schema for this call but no access to `private.search_terms`; `private` must stay out of the exposed API schemas.
+
+`search_chunks` and `search_terms` contain copies of private text. They are removed with their source rows and must be covered by the privacy-erasure workflow and by backup retention rules.

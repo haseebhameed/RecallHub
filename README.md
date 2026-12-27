@@ -1,5 +1,5 @@
 # RecallHub — development handoff
-**Baseline:** 28 December 2026 | Owner: Muhammad Haseeb | Status: private foundations, bounded imports and deterministic exact search implemented locally; seven locked tasks remain.
+**Baseline:** 28 December 2026 | Owner: Muhammad Haseeb | Status: private foundations, bounded imports, exact search and multilingual lexical search implemented locally; seven locked tasks remain.
 
 This repository contains the working RecallHub application plus its complete agreed product scope and decision rationale. `DISCUSSION_LOG.md` is a chronological requirement/decision digest, not a verbatim transcript. No private internal reasoning is included; `DECISIONS.md` records engineering rationale and tradeoffs.
 

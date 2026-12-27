@@ -19,12 +19,14 @@ Current repository handoff state to verify, not blindly assume:
 - Project name: RecallHub.
 - Product scope includes both Personal Knowledge Hub and Developer Workspace Hub.
 - Branch: main.
-- Local HEAD at handoff: c06df57 (feat: add source-linked exact search).
+- Local HEAD at handoff: 4bf5ba1 (feat: add direct resumable import uploads), or a later search commit.
 - The preceding new commits are 1b09224 (resumable official export imports) and 0508879 (source-preserving conversation viewer).
 - GitHub main was verified at c06df57 on 2026-12-28, so all three commits are pushed. Hosted CI for commits after f3b4d51 still needs owner evidence.
-- The local half of item 8 (direct resumable uploads, server verification, leased processing, SUPABASE_SECRET_KEY, owner profile creation and migration 20261228060000) is committed locally on top of c06df57 as "feat: add direct resumable import uploads". Do not implement it again. Check whether it has been pushed.
+- The local half of item 8 (direct resumable uploads, server verification, leased processing, SUPABASE_SECRET_KEY, owner profile creation and migration 20261228060000) is committed locally on top of c06df57 as 4bf5ba1. Do not implement it again. Check whether it has been pushed.
+- The lexical part of item 9 (migration 20261228090000, hybrid_search, typo and cross-script matching, RRF, filters, labeled query set) is implemented locally after 4bf5ba1. Check git status and git log for whether it is committed. Do not implement it again. D37 and SEARCH_ENGINE.md explain the design and limits.
+- Hosted item 8 has started: the owner approved a separate Free-plan Supabase project named RecallHub in ap-south-1, created and linked on 2026-12-28. The dry run lists exactly the eleven migrations; none are applied until the owner approves. The database password is only in the ignored .env.local; never print it. The account's other project belongs to another application and must not be touched. Hosted sign-up settings, API keys and the owner account are still to be configured.
 - Local Supabase containers were stopped cleanly after testing.
-- Latest locally verified baseline: clean migration replay; 212 pgTAP assertions; 36 unit tests; 10 integration tests; Storage API isolation; database lint; application lint; strict typecheck; production build; seven authenticated Playwright flows; exact-search labeled baseline 5/5 with a 41.4 ms maximum on the loopback development stack. These are historical handoff facts, not permission to skip tests for new work and not hosted/production evidence.
+- Latest locally verified baseline: clean migration replay; 242 pgTAP assertions; 39 unit tests; 10 integration tests; Storage API isolation; database lint; application lint; strict typecheck; production build; eight authenticated Playwright flows; exact-search labeled baseline 5/5; hybrid baseline of 27 answerable and 5 unanswerable queries all correct, with 5 concept queries recorded as known gaps. These are historical handoff facts, not permission to skip tests for new work and not hosted/production evidence.
 
 Technology and implementation quality are locked requirements:
 
@@ -52,14 +54,14 @@ Working method for every remaining item:
 The fixed remaining list at this handoff is seven items. Keep these item numbers and scope stable; completion reduces the count rather than renaming or expanding the list silently:
 
 8. Hosted Supabase/Vercel integration, secure direct/resumable uploads, and an owner-authorized sample import. Direct uploads are complete locally; the hosted part follows docs/hosted-integration-checklist.md. Verify plans/limits/current official methods first; do not paste secrets in chat, deploy, spend money or import real data without approval.
-9. Multilingual hybrid search: FTS, typo/fuzzy candidates, semantic embeddings, RRF, filters, editable voice input and evidence-constrained Q&A. Preserve the existing deterministic exact layer.
+9. Multilingual hybrid search: FTS, typo/fuzzy candidates, semantic embeddings, RRF, filters, editable voice input and evidence-constrained Q&A. Preserve the existing deterministic exact layer. FTS, typo/fuzzy, RRF and filters are complete locally; embeddings, voice and Q&A need an owner-provided OpenAI key and an approved budget.
 10. Structured estimates, purchases, payments, decisions, conflicts and historical version workflows with deterministic arithmetic and original evidence.
 11. Private media/documents: attachment ingestion, OCR/descriptions, thumbnails, gallery/search/filter/download and missing-original behavior.
 12. Related knowledge and configurable proactive recall with source links, current/history awareness, snooze/dismiss/opt-out and anti-spam behavior.
 13. Release-blocking memory protection: dependency graph, sensitive/unique evidence analysis, simulated retrieval regression, cleanup review, archive/merge, trash/restore, protected deletion and intentional privacy erasure.
 14. Developer Workspace Hub plus release readiness: secure companion/device/root/project/session metadata, sync, evidence-backed status/search, explicit resume/checkpoint boundaries, backups/restore, security/cost/performance/accessibility/PWA/full E2E and owner acceptance.
 
-Recommended next task is item 8. It requires owner participation for approved hosted Supabase/Vercel credentials/configuration. First inspect and prepare a precise no-secret connection checklist; perform only authorized reversible setup. If credentials or owner choices genuinely block safe progress, stop and ask one concise question rather than guessing.
+Recommended next task is the hosted part of item 8, then the AI part of item 9. Item 8 requires owner participation for approved hosted Supabase/Vercel credentials/configuration. First inspect and prepare a precise no-secret connection checklist; perform only authorized reversible setup. If credentials or owner choices genuinely block safe progress, stop and ask one concise question rather than guessing.
 ```
 
 ## Short invocation after the first Claude session
