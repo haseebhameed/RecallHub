@@ -45,6 +45,32 @@ export type AssetSummary = Pick<
   | "updated_at"
 >;
 
+export type ImportRunSummary = Pick<
+  Tables<"import_runs">,
+  | "id"
+  | "source_kind"
+  | "status"
+  | "total_files"
+  | "processed_files"
+  | "failed_files"
+  | "created_at"
+  | "completed_at"
+>;
+
+export type DashboardSnapshot = {
+  counts: {
+    conversations: number;
+    categories: number;
+    tags: number;
+    assets: number;
+    missingAssets: number;
+    imports: number;
+  };
+  recentConversations: ConversationSummary[];
+  recentImports: ImportRunSummary[];
+  categoryPaths: CategorySummary[];
+};
+
 function page<T>(items: T[], count: number | null, pagination: Pagination): Page<T> {
   return {
     items,
@@ -116,4 +142,79 @@ export async function listAssets(context: OwnerDataContext, pagination: Paginati
 
   if (error) throw repositoryFailure();
   return page(data, count, pagination);
+}
+
+export async function getDashboardSnapshot(context: OwnerDataContext): Promise<DashboardSnapshot> {
+  const [
+    conversations,
+    categories,
+    tags,
+    assets,
+    missingAssets,
+    imports,
+    recentConversations,
+    recentImports,
+    categoryPaths,
+  ] = await Promise.all([
+    context.supabase.from("conversations").select("id", { count: "exact", head: true }).eq("owner_id", context.ownerId),
+    context.supabase.from("categories").select("id", { count: "exact", head: true }).eq("owner_id", context.ownerId),
+    context.supabase.from("tags").select("id", { count: "exact", head: true }).eq("owner_id", context.ownerId),
+    context.supabase.from("assets").select("id", { count: "exact", head: true }).eq("owner_id", context.ownerId),
+    context.supabase
+      .from("assets")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", context.ownerId)
+      .eq("missing", true),
+    context.supabase.from("import_runs").select("id", { count: "exact", head: true }).eq("owner_id", context.ownerId),
+    context.supabase
+      .from("conversations")
+      .select(
+        "id,title,source_kind,source_created_at,source_updated_at,import_completeness,created_at,updated_at",
+      )
+      .eq("owner_id", context.ownerId)
+      .order("source_updated_at", { ascending: false, nullsFirst: false })
+      .order("id", { ascending: true })
+      .limit(5),
+    context.supabase
+      .from("import_runs")
+      .select("id,source_kind,status,total_files,processed_files,failed_files,created_at,completed_at")
+      .eq("owner_id", context.ownerId)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .limit(5),
+    context.supabase
+      .from("category_breadcrumbs")
+      .select("category_id,parent_id,name_path,slug_path,depth,breadcrumb")
+      .eq("owner_id", context.ownerId)
+      .order("breadcrumb", { ascending: true })
+      .order("category_id", { ascending: true })
+      .limit(6),
+  ]);
+
+  const results = [
+    conversations,
+    categories,
+    tags,
+    assets,
+    missingAssets,
+    imports,
+    recentConversations,
+    recentImports,
+    categoryPaths,
+  ];
+  if (results.some((result) => result.error)) throw repositoryFailure();
+
+  return {
+    counts: {
+      conversations: conversations.count ?? 0,
+      categories: categories.count ?? 0,
+      tags: tags.count ?? 0,
+      assets: assets.count ?? 0,
+      missingAssets: missingAssets.count ?? 0,
+      imports: imports.count ?? 0,
+    },
+    recentConversations: recentConversations.data ?? [],
+    recentImports: recentImports.data ?? [],
+    categoryPaths: categoryPaths.data ?? [],
+  };
 }

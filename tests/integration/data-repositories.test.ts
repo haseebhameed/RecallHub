@@ -5,6 +5,7 @@ import { createClient, type SupabaseClient, type User } from "@supabase/supabase
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parsePagination } from "@/lib/data/pagination";
 import {
+  getDashboardSnapshot,
   listAssets,
   listCategories,
   listConversations,
@@ -160,8 +161,14 @@ describe("owner-scoped data repositories", () => {
     if (tagInsert.error) throw tagInsert.error;
 
     const assetInsert = await admin.from("assets").insert([
-      { owner_id: ownerA.id, origin: "chat_export", original_name: "owner-a-private.pdf" },
-      { owner_id: ownerB.id, origin: "chat_export", original_name: "owner-b-private.pdf" },
+      {
+        owner_id: ownerA.id,
+        origin: "chat_export",
+        original_name: "owner-a-private.pdf",
+        missing: true,
+        missing_reason: "Synthetic export omitted the original file.",
+      },
+      { owner_id: ownerB.id, origin: "chat_export", original_name: "owner-b-private.pdf", missing: false },
     ]);
     if (assetInsert.error) throw assetInsert.error;
 
@@ -232,5 +239,24 @@ describe("owner-scoped data repositories", () => {
 
     expect(result.total).toBe(0);
     expect(result.items).toEqual([]);
+  });
+
+  it("builds the dashboard snapshot from actual owner rows only", async () => {
+    const dashboard = await getDashboardSnapshot(context(ownerA.id, ownerAClient));
+
+    expect(dashboard.counts).toEqual({
+      conversations: 2,
+      categories: 1,
+      tags: 1,
+      assets: 1,
+      missingAssets: 1,
+      imports: 1,
+    });
+    expect(dashboard.recentConversations.map((item) => item.title)).toEqual([
+      "Owner A newest conversation",
+      "Owner A older conversation",
+    ]);
+    expect(dashboard.recentImports).toHaveLength(1);
+    expect(dashboard.categoryPaths[0].breadcrumb).toBe("Owner A Category");
   });
 });

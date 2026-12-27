@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Phase 1 real private dashboard (unreleased)
+- Replaced the authenticated placeholder with a responsive owner-only overview backed directly by the repository layer. Exact database counts, recent conversations/imports, category breadcrumbs and missing-asset state render without fake values or client-side data duplication.
+- Added explicit loading, generic read-error, populated and zero-data states plus a responsive sidebar containing only the implemented overview and sign-out controls. No inert links advertise unfinished sections.
+- Added dashboard snapshot integration coverage and a disposable two-owner browser harness. Populated desktop, 390px mobile/no-overflow, empty states and sign-out passed; all synthetic rows/accounts were removed. Owner visual evidence verified hosted CI green for repository commit `f3b4d51`.
+
 ## 2026-12-27 — Phase 1 private server data layer (unreleased)
 - Added verified-owner, read-only repositories and private Next.js endpoints for conversations, category breadcrumbs, tags and asset metadata. Queries use fixed columns, deterministic bounded pagination, explicit owner predicates and RLS; responses are private/no-store and omit source hashes, source URLs and Storage paths.
 - Added pagination/error-contract unit tests and a real local Supabase integration suite with two disposable owners. Owner-only results, deterministic paging, field minimization and mismatched-owner RLS denial passed; CI now runs this integration after database/Storage gates.

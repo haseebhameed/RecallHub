@@ -17,6 +17,7 @@ Last updated: 2026-12-27 (Asia/Karachi)
 - Cycle-safe categories/tags provide one primary plus secondary conversation assignments and owner-filtered breadcrumb paths.
 - Asset metadata separates private originals, provenance links and versioned trusted derivatives; rollback never deletes Storage objects.
 - Verified-owner read repositories and private Route Handlers expose bounded fixed-column conversation, breadcrumb, tag and asset metadata. They use explicit owner filters plus RLS, no service role and private/no-store responses.
+- `/hub` now renders actual owner counts, recent conversations/imports, category paths and asset availability from the repository layer, with loading, error and honest empty states plus responsive desktop/mobile layout.
 
 ## Verification evidence
 
@@ -37,9 +38,10 @@ Last updated: 2026-12-27 (Asia/Karachi)
 | Local auth browser E2E | Passed in pinned Chromium: anonymous denial, generic wrong-password failure, successful sign-in, protected render, sign-out and post-sign-out denial |
 | Production build | Passed with non-secret placeholder public configuration; Proxy and all auth routes compiled |
 | Data repository integration | Passed with two disposable owners: deterministic pagination, fixed fields, owner isolation and mismatched-owner RLS denial |
+| Dashboard browser E2E | Passed with populated and empty disposable owners: real counts/records, desktop visual review, 390px no-overflow, empty states and sign-out |
 
 The unscoped CLI lint also reported a missing helper referenced by Supabase's managed `extensions.apply_pg_net_grants` function. RecallHub does not own or call that function; owned-schema lint is the enforced gate. This local-stack extension finding remains recorded rather than being silently modified.
 
 ## Not yet implemented
 
-Account provisioning, MFA/recovery, import parser/jobs/UI, remaining Personal Knowledge Hub tables, Developer Workspace Hub device/project/session tables, upload validation, real dashboard/settings UI, hosted Supabase validation, backup/restore and production deployment remain pending. The current `/hub` is explicitly an authenticated foundation shell and does not claim rendered domain data. Direct deletion remains intentionally unavailable until the memory-protection/privacy-erasure design is implemented and tested. Supabase returns an empty-success response when RLS turns a client delete into a no-op, so future application deletion workflows must verify the resulting object state rather than trusting response status alone.
+Account provisioning, MFA/recovery, import parser/jobs/controls, category/tag editing, conversation detail, remaining Personal Knowledge Hub tables, Developer Workspace Hub device/project/session tables, upload validation, settings UI, hosted Supabase validation, backup/restore and production deployment remain pending. The dashboard is a verified read-only overview, not a claim that those workflows exist. Direct deletion remains intentionally unavailable until the memory-protection/privacy-erasure design is implemented and tested. Supabase returns an empty-success response when RLS turns a client delete into a no-op, so future application deletion workflows must verify the resulting object state rather than trusting response status alone.

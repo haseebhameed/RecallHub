@@ -24,6 +24,7 @@
     "test:watch": "vitest",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
+    "test:e2e:dashboard": "node scripts/test-dashboard-e2e.mjs",
     "test:search": "vitest run tests/search",
     "test:memory": "vitest run tests/memory"
   },
