@@ -95,6 +95,30 @@ export type TaxonomyWorkspace = {
   truncated: boolean;
 };
 
+export type ConversationMessage = Pick<
+  Tables<"messages">,
+  "id" | "parent_message_id" | "branch_key" | "role" | "sequence_index" | "source_created_at"
+> & {
+  revisions: Pick<
+    Tables<"message_revisions">,
+    "id" | "revision_number" | "extracted_text" | "source_created_at" | "observed_at" | "is_current"
+  >[];
+};
+
+export type ConversationAsset = Pick<
+  Tables<"assets">,
+  "id" | "original_name" | "mime_type" | "byte_size" | "missing" | "missing_reason"
+>;
+
+export type ConversationDetail = {
+  conversation: ConversationSummary & Pick<Tables<"conversations">, "external_conversation_id" | "source_account_key">;
+  messages: ConversationMessage[];
+  categoryPaths: { id: string; breadcrumb: string; isPrimary: boolean }[];
+  tags: { id: string; name: string }[];
+  assets: ConversationAsset[];
+  truncated: boolean;
+};
+
 function page<T>(items: T[], count: number | null, pagination: Pagination): Page<T> {
   return {
     items,
@@ -346,5 +370,113 @@ export async function getTaxonomyWorkspace(
       || (categoryMatches.data?.length ?? 0) > 1000
       || (tagMatches.data?.length ?? 0) > 1000
       || (conversations.data?.length ?? 0) > 100,
+  };
+}
+
+export async function getConversationDetail(
+  context: OwnerDataContext,
+  conversationId: string,
+): Promise<ConversationDetail | null> {
+  const conversation = await context.supabase
+    .from("conversations")
+    .select("id,title,source_kind,source_account_key,external_conversation_id,source_created_at,source_updated_at,import_completeness,created_at,updated_at")
+    .eq("owner_id", context.ownerId)
+    .eq("id", conversationId)
+    .maybeSingle();
+  if (conversation.error) throw repositoryFailure();
+  if (!conversation.data) return null;
+
+  const [messages, categoryLinks, tagLinks, directAssetLinks] = await Promise.all([
+    context.supabase
+      .from("messages")
+      .select("id,parent_message_id,branch_key,role,sequence_index,source_created_at")
+      .eq("owner_id", context.ownerId)
+      .eq("conversation_id", conversationId)
+      .order("sequence_index", { ascending: true })
+      .order("id", { ascending: true })
+      .limit(501),
+    context.supabase
+      .from("conversation_category_links")
+      .select("category_id,is_primary")
+      .eq("owner_id", context.ownerId)
+      .eq("conversation_id", conversationId)
+      .order("is_primary", { ascending: false })
+      .limit(101),
+    context.supabase
+      .from("conversation_tag_links")
+      .select("tag_id")
+      .eq("owner_id", context.ownerId)
+      .eq("conversation_id", conversationId)
+      .limit(101),
+    context.supabase
+      .from("asset_links")
+      .select("asset_id")
+      .eq("owner_id", context.ownerId)
+      .eq("conversation_id", conversationId)
+      .limit(201),
+  ]);
+  if ([messages, categoryLinks, tagLinks, directAssetLinks].some((result) => result.error)) throw repositoryFailure();
+
+  const messageRows = (messages.data ?? []).slice(0, 500);
+  const messageIds = messageRows.map((message) => message.id);
+  const revisions = messageIds.length > 0
+    ? await context.supabase
+      .from("message_revisions")
+      .select("id,message_id,revision_number,extracted_text,source_created_at,observed_at,is_current")
+      .eq("owner_id", context.ownerId)
+      .in("message_id", messageIds)
+      .order("revision_number", { ascending: false })
+      .limit(2001)
+    : { data: [], error: null };
+  if (revisions.error) throw repositoryFailure();
+  const revisionRows = (revisions.data ?? []).slice(0, 2000);
+  const revisionIds = revisionRows.map((revision) => revision.id);
+  const revisionAssetLinks = revisionIds.length > 0
+    ? await context.supabase
+      .from("asset_links")
+      .select("asset_id")
+      .eq("owner_id", context.ownerId)
+      .in("message_revision_id", revisionIds)
+      .limit(201)
+    : { data: [], error: null };
+  if (revisionAssetLinks.error) throw repositoryFailure();
+
+  const categoryIds = (categoryLinks.data ?? []).map((link) => link.category_id);
+  const tagIds = (tagLinks.data ?? []).map((link) => link.tag_id);
+  const assetIds = [...new Set([...(directAssetLinks.data ?? []), ...(revisionAssetLinks.data ?? [])].map((link) => link.asset_id))];
+  const [breadcrumbs, tagRows, assets] = await Promise.all([
+    categoryIds.length > 0
+      ? context.supabase.from("category_breadcrumbs").select("category_id,breadcrumb").eq("owner_id", context.ownerId).in("category_id", categoryIds)
+      : Promise.resolve({ data: [], error: null }),
+    tagIds.length > 0
+      ? context.supabase.from("tags").select("id,name").eq("owner_id", context.ownerId).in("id", tagIds)
+      : Promise.resolve({ data: [], error: null }),
+    assetIds.length > 0
+      ? context.supabase.from("assets").select("id,original_name,mime_type,byte_size,missing,missing_reason").eq("owner_id", context.ownerId).in("id", assetIds).limit(200)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if ([breadcrumbs, tagRows, assets].some((result) => result.error)) throw repositoryFailure();
+
+  const revisionsByMessage = new Map<string, ConversationMessage["revisions"]>();
+  for (const revision of revisionRows) {
+    const list = revisionsByMessage.get(revision.message_id) ?? [];
+    list.push(revision);
+    revisionsByMessage.set(revision.message_id, list);
+  }
+  const breadcrumbById = new Map((breadcrumbs.data ?? []).map((row) => [row.category_id, row.breadcrumb ?? "Unnamed category"]));
+  const primaryById = new Map((categoryLinks.data ?? []).map((row) => [row.category_id, row.is_primary]));
+
+  return {
+    conversation: conversation.data,
+    messages: messageRows.map((message) => ({ ...message, revisions: revisionsByMessage.get(message.id) ?? [] })),
+    categoryPaths: categoryIds.map((id) => ({ id, breadcrumb: breadcrumbById.get(id) ?? "Unnamed category", isPrimary: primaryById.get(id) ?? false })),
+    tags: tagRows.data ?? [],
+    assets: assets.data ?? [],
+    truncated: (messages.data?.length ?? 0) > 500
+      || (revisions.data?.length ?? 0) > 2000
+      || (categoryLinks.data?.length ?? 0) > 100
+      || (tagLinks.data?.length ?? 0) > 100
+      || (directAssetLinks.data?.length ?? 0) > 200
+      || (revisionAssetLinks.data?.length ?? 0) > 200,
   };
 }

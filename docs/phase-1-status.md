@@ -19,6 +19,7 @@ Last updated: 2026-12-27 (Asia/Karachi)
 - Verified-owner read repositories and private Route Handlers expose bounded fixed-column conversation, breadcrumb, tag and asset metadata. They use explicit owner filters plus RLS, no service role and private/no-store responses.
 - `/hub` now renders actual owner counts, recent conversations/imports, category paths and asset availability from the repository layer, with loading, error and honest empty states plus responsive desktop/mobile layout.
 - `/hub/categories` provides owner-managed category trees and breadcrumbs, category/tag creation and renaming, confirmed conversation assignments, reversible assignment removal, and combined category/tag filtering. Source conversations and taxonomy records are not deleted or rewritten.
+- `/hub/chats` and `/hub/chats/[id]` render owner-only conversation lists, ordered message branches, explicit current and preserved historical revisions, taxonomy context and linked asset/missing evidence without rewriting sources.
 
 ## Verification evidence
 
@@ -41,9 +42,10 @@ Last updated: 2026-12-27 (Asia/Karachi)
 | Data repository integration | Passed with two disposable owners: deterministic pagination, fixed fields, owner isolation and mismatched-owner RLS denial |
 | Dashboard browser E2E | Passed with populated and empty disposable owners: real counts/records, desktop visual review, 390px no-overflow, empty states and sign-out |
 | Taxonomy browser E2E | Passed with a disposable owner: create child category/tag, assign both, combined filter, reversible assignment removal, desktop visual review and 390px no-overflow |
+| Conversation viewer E2E | Passed with a disposable owner: exact current/history text, branch roles, labels, missing attachment evidence, desktop visual review and 390px no-overflow |
 
 The unscoped CLI lint also reported a missing helper referenced by Supabase's managed `extensions.apply_pg_net_grants` function. RecallHub does not own or call that function; owned-schema lint is the enforced gate. This local-stack extension finding remains recorded rather than being silently modified.
 
 ## Not yet implemented
 
-Account provisioning, MFA/recovery, import parser/jobs/controls, conversation detail, remaining Personal Knowledge Hub tables, Developer Workspace Hub device/project/session tables, upload validation, settings UI, hosted Supabase validation, backup/restore and production deployment remain pending. Category/tag filtering is bounded to 100 displayed conversations and 1,000 assignments until search pagination is implemented. The overview remains read-only. Category/tag records and source content cannot be directly deleted; only assignment links can be reversed. General deletion remains unavailable until the memory-protection/privacy-erasure design is implemented and tested.
+Account provisioning, MFA/recovery, import parser/jobs/controls, remaining Personal Knowledge Hub tables, Developer Workspace Hub device/project/session tables, upload validation, settings UI, hosted Supabase validation, backup/restore and production deployment remain pending. Category/tag filtering is bounded to 100 displayed conversations and 1,000 assignments; a conversation view is bounded to 500 messages and 2,000 revisions until pagination expands. The overview/viewer remain read-only. General deletion remains unavailable until the memory-protection/privacy-erasure design is implemented and tested.

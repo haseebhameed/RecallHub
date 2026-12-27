@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Phase 1 source-preserving conversation viewer (unreleased)
+- Added private conversation navigation and detail views with source identity/timestamps, ordered message roles/branches, explicit current content and expandable immutable revision history.
+- Added category/tag context and linked asset metadata, including honest missing-original explanations. Viewer queries are bounded, fixed-field, owner-filtered and protected by existing RLS; no source mutation or deletion was introduced.
+- Extended the disposable browser harness to verify exact current/historical PKR evidence, labels, missing attachment state, desktop visual quality and 390px no-overflow. Hosted runtime and real imports remain unverified.
+
 ## 2026-12-27 — Phase 1 owner taxonomy workspace (unreleased)
 - Added `/hub/categories` with cycle-safe category hierarchy/breadcrumb display, category/tag creation and renaming, manual confirmed conversation assignments, reversible assignment removal and combined category/tag filtering. Original conversation content is never rewritten by these controls.
 - Added column-limited authenticated grants plus operation-specific owner RLS. Category/tag hard deletion and ownership/key reassignment remain denied; assignment-link deletion is the only removal exposed.

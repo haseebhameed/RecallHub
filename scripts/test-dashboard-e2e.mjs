@@ -69,7 +69,7 @@ async function removeFixtures() {
   const users = [user, emptyUser].filter(Boolean);
   if (users.length === 0) return;
   const ownerIds = users.map((item) => item.id);
-  const tables = ["conversation_tag_links", "conversation_category_links", "assets", "tags", "categories", "conversations", "import_runs", "profiles"];
+  const tables = ["asset_links", "conversation_tag_links", "conversation_category_links", "message_revisions", "messages", "assets", "tags", "categories", "conversations", "import_runs", "profiles"];
   for (const table of tables) {
     const column = table === "profiles" ? "id" : "owner_id";
     const result = await admin.from(table).delete().in(column, ownerIds);
@@ -133,17 +133,19 @@ try {
       raw_import_run_id: run.data.id,
       content_sha256: "e".repeat(64),
     },
-  ]);
+  ]).select("id,title");
   if (conversations.error) throw conversations.error;
+  const newestConversation = conversations.data.find((item) => item.title === "Synthetic dashboard newest");
+  if (!newestConversation) throw new Error("Newest conversation fixture is unavailable.");
 
   const category = await admin.from("categories").insert({
     owner_id: user.id,
     name: "Synthetic Category",
     slug: `synthetic-${suffix}`,
-  });
+  }).select("id").single();
   if (category.error) throw category.error;
 
-  const tag = await admin.from("tags").insert({ owner_id: user.id, name: `Synthetic Tag ${suffix}` });
+  const tag = await admin.from("tags").insert({ owner_id: user.id, name: `Synthetic Tag ${suffix}` }).select("id").single();
   if (tag.error) throw tag.error;
 
   const assets = await admin.from("assets").insert([
@@ -160,8 +162,82 @@ try {
       original_name: "synthetic-present.pdf",
       missing: false,
     },
-  ]);
+  ]).select("id,original_name");
   if (assets.error) throw assets.error;
+
+  const messages = await admin.from("messages").insert([
+    {
+      owner_id: user.id,
+      conversation_id: newestConversation.id,
+      external_message_id: `user-${suffix}`,
+      branch_key: "main",
+      role: "user",
+      sequence_index: 0,
+      source_created_at: "2026-12-27T11:00:00.000Z",
+      first_seen_import_run_id: run.data.id,
+    },
+    {
+      owner_id: user.id,
+      conversation_id: newestConversation.id,
+      external_message_id: `assistant-${suffix}`,
+      branch_key: "main",
+      role: "assistant",
+      sequence_index: 1,
+      source_created_at: "2026-12-27T11:01:00.000Z",
+      first_seen_import_run_id: run.data.id,
+    },
+  ]).select("id,role");
+  if (messages.error) throw messages.error;
+  const userMessage = messages.data.find((item) => item.role === "user");
+  const assistantMessage = messages.data.find((item) => item.role === "assistant");
+  if (!userMessage || !assistantMessage) throw new Error("Message fixtures are unavailable.");
+
+  const revisions = await admin.from("message_revisions").insert([
+    {
+      owner_id: user.id,
+      message_id: userMessage.id,
+      import_run_id: run.data.id,
+      revision_number: 1,
+      content_json: { text: "What was the approved solar estimate?" },
+      extracted_text: "What was the approved solar estimate?",
+      content_sha256: "1".repeat(64),
+      source_created_at: "2026-12-27T11:00:00.000Z",
+      is_current: true,
+    },
+    {
+      owner_id: user.id,
+      message_id: assistantMessage.id,
+      import_run_id: run.data.id,
+      revision_number: 1,
+      content_json: { text: "Draft estimate was PKR 120,000." },
+      extracted_text: "Draft estimate was PKR 120,000.",
+      content_sha256: "2".repeat(64),
+      source_created_at: "2026-12-27T11:01:00.000Z",
+      is_current: false,
+    },
+    {
+      owner_id: user.id,
+      message_id: assistantMessage.id,
+      import_run_id: run.data.id,
+      revision_number: 2,
+      content_json: { text: "Approved estimate is PKR 135,000 with source evidence." },
+      extracted_text: "Approved estimate is PKR 135,000 with source evidence.",
+      content_sha256: "3".repeat(64),
+      source_created_at: "2026-12-27T11:01:00.000Z",
+      is_current: true,
+    },
+  ]).select("id,message_id,is_current");
+  if (revisions.error) throw revisions.error;
+  const currentAssistantRevision = revisions.data.find((item) => item.message_id === assistantMessage.id && item.is_current);
+  const missingAsset = assets.data.find((item) => item.original_name === "synthetic-missing.pdf");
+  if (!currentAssistantRevision || !missingAsset) throw new Error("Evidence fixtures are unavailable.");
+
+  const categoryLink = await admin.from("conversation_category_links").insert({ owner_id: user.id, conversation_id: newestConversation.id, category_id: category.data.id, is_primary: true, confidence: 1, confirmed_by_user: true });
+  if (categoryLink.error) throw categoryLink.error;
+  const tagLink = await admin.from("conversation_tag_links").insert({ owner_id: user.id, conversation_id: newestConversation.id, tag_id: tag.data.id, confidence: 1, confirmed_by_user: true });
+  if (tagLink.error) throw tagLink.error;
+  const assetLink = await admin.from("asset_links").insert({ owner_id: user.id, asset_id: missingAsset.id, conversation_id: newestConversation.id, message_revision_id: currentAssistantRevision.id, relation_kind: "evidence", context: "Synthetic viewer evidence" });
+  if (assetLink.error) throw assetLink.error;
 
   const nextCli = resolve("node_modules/next/dist/bin/next");
   server = spawn(process.execPath, [nextCli, "dev", "-H", "127.0.0.1", "-p", String(port)], {
@@ -178,7 +254,7 @@ try {
   await waitForServer();
 
   const playwrightCli = resolve("node_modules/@playwright/test/cli.js");
-  const browserTest = spawnSync(process.execPath, [playwrightCli, "test", "--workers=1", "tests/e2e/dashboard.spec.ts", "tests/e2e/categories.spec.ts"], {
+  const browserTest = spawnSync(process.execPath, [playwrightCli, "test", "--workers=1", "tests/e2e/dashboard.spec.ts", "tests/e2e/categories.spec.ts", "tests/e2e/conversation-viewer.spec.ts"], {
     cwd: process.cwd(),
     encoding: "utf8",
     maxBuffer: 4 * 1024 * 1024,

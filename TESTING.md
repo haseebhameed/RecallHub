@@ -27,6 +27,8 @@ Server data-layer evidence completed on 2026-12-27: unit coverage proves default
 
 Dashboard evidence completed on 2026-12-27: the repository integration additionally proved exact snapshot counts and owner-only recent records. A local Playwright harness created one populated and one empty disposable owner, rendered the real Next.js dashboard, checked database-derived counts/recent records/import/category/missing-asset state, captured and visually reviewed the desktop result, verified 390px rendering has no horizontal overflow, verified all zero-data states and sign-out, then removed both owners and all synthetic rows. This does not verify hosted Supabase/Vercel performance or real user imports.
 
+Conversation viewer evidence completed on 2026-12-27: the owner-scoped detail repository loads a bounded conversation, ordered branch-aware messages, immutable current/history revisions, category/tag paths and conversation/revision-linked asset metadata. Playwright opened a synthetic source conversation, verified exact PKR text, exposed the earlier preserved revision, showed owner labels and an honestly missing PDF, captured and visually reviewed desktop output, checked 390px no-overflow and removed all fixtures. No parser or real user export is implied.
+
 ## Developer Workspace Hub suites
 
 - Unit: addendum checksum/idempotency and changed-file detection; Windows canonical path/root containment including case, UNC, symlink/junction/reparse-point and traversal fixtures; typed action intent allowlist; nonce/expiry/replay; status transition evidence; sync cursor/dedup/outbox; redaction and path aliasing.
