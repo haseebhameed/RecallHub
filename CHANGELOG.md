@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 — Choose conversations before upload (unreleased)
+- Imports now open the export on the device, list its conversations and upload only the selected ones. Nothing is selected by default. Titles and message text can be filtered, and likely passwords or keys are marked as a review aid.
+- When anything is left out, attachments, account details and excluded conversations stay on the device. The complete original is stored only when everything is selected and it fits the 50 MB limit.
+- Exports up to 500 MB can be opened on the device; the 50 MB limit applies to what is uploaded.
+- Fixed the overview menu, which lacked Chats, Imports and Search, and unreadable light-on-light text on the Imports page.
+
 ## 2026-12-28 — Hosted Supabase project created (unreleased)
 - Created and linked a Free-plan project in Mumbai (`ap-south-1`) and applied all eleven migrations. Row security, grants, private buckets, schema lint and Supabase advisors were checked. Sign-up is disabled and one owner account exists. Synthetic sign-in, import, resume, search and isolation checks passed from a local production build; the temporary users and data were removed. Vercel and real exports remain untested.
 

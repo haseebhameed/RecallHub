@@ -30,3 +30,7 @@
 `private.search_candidates` is a `SECURITY DEFINER` function, because row-level security prevents PostgreSQL from using the text indexes. It takes the owner only from `auth.uid()`, accepts no owner argument, uses a fixed `search_path` and returns record IDs, scores and match labels, never text. `public.hybrid_search` is `SECURITY INVOKER` and re-reads every result under RLS. The `authenticated` role has `USAGE` on the `private` schema for this call but no access to `private.search_terms`; `private` must stay out of the exposed API schemas.
 
 `search_chunks` and `search_terms` contain copies of private text. They are removed with their source rows and must be covered by the privacy-erasure workflow and by backup retention rules.
+
+## Import selection boundary
+
+Exports are parsed in the browser before upload. Unselected conversations, attachments and account files are absent from the uploaded container unless the owner selects everything, which the page states before import. Credential marking covers only common patterns and does not redact or block anything; the owner remains responsible for the final review.

@@ -91,10 +91,14 @@ function findConversationsJson(bytes: Uint8Array) {
   return matches[0];
 }
 
-export function readExportConversations(bytes: Uint8Array, filename: string): ExportConversation[] {
-  assertImportSize(bytes.byteLength);
+export function readExport(bytes: Uint8Array, filename: string): { raw: unknown[]; conversations: ExportConversation[] } {
   const raw = parseJsonBytes(exportExtension(filename) === "zip" ? findConversationsJson(bytes) : bytes);
   const result = z.array(conversationSchema).max(MAX_CONVERSATIONS).safeParse(raw);
   if (!result.success) throw new ImportValidationError("invalid_export", "conversations.json does not match the supported official export structure.");
-  return result.data;
+  return { raw: raw as unknown[], conversations: result.data };
+}
+
+export function readExportConversations(bytes: Uint8Array, filename: string): ExportConversation[] {
+  assertImportSize(bytes.byteLength);
+  return readExport(bytes, filename).conversations;
 }

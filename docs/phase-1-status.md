@@ -21,7 +21,7 @@ Last updated: 2026-12-28 (Asia/Karachi)
 - `/hub/categories` provides owner-managed category trees and breadcrumbs, category/tag creation and renaming, confirmed conversation assignments, reversible assignment removal, and combined category/tag filtering. Source conversations and taxonomy records are not deleted or rewritten.
 - `/hub/chats` and `/hub/chats/[id]` render owner-only conversation lists, ordered message branches, explicit current and preserved historical revisions, taxonomy context and linked asset/missing evidence without rewriting sources.
 
-- `/hub/imports` validates official exports on the device, uploads originals up to 50 MB directly to private Storage with resume, verifies them again on the server and processes them under an exclusive lease with a durable cursor.
+- `/hub/imports` opens official exports on the device, lets the owner choose conversations, uploads the selection or complete original up to 50 MB directly to private Storage with resume, verifies them again on the server and processes them under an exclusive lease with a durable cursor.
 - `/hub/search` provides multilingual lexical search with filters, plus deterministic exact search, with links to source evidence.
 - Sign-in creates a missing owner profile. Creating the account itself remains a manual step.
 
@@ -54,4 +54,4 @@ The unscoped CLI lint also reported a missing helper referenced by Supabase's ma
 
 ## Not yet implemented
 
-Account provisioning UI, MFA/recovery, import preview with exclusions, attachment import, remaining Personal Knowledge Hub tables, Developer Workspace Hub device/project/session tables, settings UI, hosted Supabase validation, backup/restore and production deployment remain pending. Category/tag filtering is bounded to 100 displayed conversations and 1,000 assignments; a conversation view is bounded to 500 messages and 2,000 revisions until pagination expands. The overview/viewer remain read-only. General deletion remains unavailable until the memory-protection/privacy-erasure design is implemented and tested.
+Account provisioning UI, MFA/recovery, attachment import, remaining Personal Knowledge Hub tables, Developer Workspace Hub device/project/session tables, settings UI, hosted Supabase validation, backup/restore and production deployment remain pending. Category/tag filtering is bounded to 100 displayed conversations and 1,000 assignments; a conversation view is bounded to 500 messages and 2,000 revisions until pagination expands. The overview/viewer remain read-only. General deletion remains unavailable until the memory-protection/privacy-erasure design is implemented and tested.

@@ -24,11 +24,11 @@ export default async function ImportsPage() {
   return <div className="dashboard-layout">
     <HubSidebar current="imports" />
     <main className="dashboard-main imports-main">
-      <header className="dashboard-header"><div><p className="eyebrow">Source-preserving ingestion</p><h1>Imports</h1><p>Import an official ChatGPT export ZIP or conversations.json. Originals remain private and immutable.</p></div></header>
+      <header className="dashboard-header"><div><p className="eyebrow">Source-preserving ingestion</p><h1>Imports</h1><p>Import an official ChatGPT export ZIP or conversations.json. Choose which conversations to store before anything is uploaded.</p></div></header>
       <section className="dashboard-panel import-panel" aria-labelledby="new-import-title">
-        <div className="panel-heading"><div><p className="eyebrow">Supported export</p><h2 id="new-import-title">New import</h2></div><span>{MAX_IMPORT_LABEL} upload limit</span></div>
+        <div className="panel-heading"><div><p className="eyebrow">Supported export</p><h2 id="new-import-title">New import</h2></div><span>{MAX_IMPORT_LABEL} upload limit after selection</span></div>
         <ImportUpload ownerId={context.ownerId} />
-        <p className="bounded-note">Only supported export files are parsed. RecallHub does not scrape ChatGPT or use private endpoints. The file is checked on this device, uploaded directly to private storage, then verified again before import.</p>
+        <p className="bounded-note">Only supported export files are parsed. RecallHub does not scrape ChatGPT or use private endpoints. The file is opened on this device. Only what you select is uploaded to private storage, where it is verified again before import.</p>
       </section>
       <section className="dashboard-panel import-history" aria-labelledby="import-history-title">
         <div className="panel-heading"><div><p className="eyebrow">Durable progress</p><h2 id="import-history-title">Import history</h2></div><span>Newest 100</span></div>

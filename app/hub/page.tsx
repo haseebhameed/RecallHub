@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { DataError } from "@/lib/data/errors";
 import { createOwnerDataContext } from "@/lib/data/owner-context";
 import { getDashboardSnapshot, type ImportRunSummary } from "@/lib/data/repositories";
-import { signOut } from "./actions";
+import { HubSidebar } from "./_components/hub-sidebar";
 
 const dateFormatter = new Intl.DateTimeFormat("en-PK", {
   dateStyle: "medium",
@@ -47,20 +47,7 @@ export default async function HubPage() {
 
   return (
     <div className="dashboard-layout">
-      <aside className="dashboard-sidebar" aria-label="Primary navigation">
-        <a className="dashboard-brand" href="/hub" aria-label="RecallHub dashboard">
-          <span className="brand-mark" aria-hidden="true">R</span>
-          <span><strong>RecallHub</strong><small>Private workspace</small></span>
-        </a>
-        <nav className="dashboard-nav" aria-label="Hub sections">
-          <a href="/hub" aria-current="page"><span aria-hidden="true">◫</span>Overview</a>
-          <a href="/hub/categories"><span aria-hidden="true">◇</span>Categories</a>
-        </nav>
-        <div className="sidebar-footer">
-          <p><span className="privacy-dot" aria-hidden="true" /> Owner-only data</p>
-          <form action={signOut}><button className="secondary-button" type="submit">Sign out</button></form>
-        </div>
-      </aside>
+      <HubSidebar current="overview" />
 
       <main className="dashboard-main">
         <header className="dashboard-header">
@@ -88,7 +75,7 @@ export default async function HubPage() {
               <span>{numberFormatter.format(dashboard.counts.conversations)} total</span>
             </div>
             {dashboard.recentConversations.length === 0 ? (
-              <div className="empty-state"><strong>No conversations yet</strong><p>Your authorized imports will appear here after the import workflow is connected.</p></div>
+              <div className="empty-state"><strong>No conversations yet</strong><p>Import an official ChatGPT export to start your library.</p></div>
             ) : (
               <ul className="record-list">
                 {dashboard.recentConversations.map((conversation) => (

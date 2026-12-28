@@ -1,6 +1,6 @@
 # Hosted integration checklist
 
-Status 2026-12-28: the Free-plan `RecallHub` project exists in Mumbai and is linked. All eleven migrations are applied and the read-only permission check, schema lint and Supabase advisors passed. Public and anonymous sign-ups are off, current API keys are configured in `.env.local`, and one confirmed owner account exists. A production build on the development computer passed the synthetic checks in section 5 against the hosted project, except lease expiry, function duration, memory and egress. Vercel, the owner's first sign-in and an authorized sample import are still pending.
+Status 2026-12-28: the Free-plan `RecallHub` project exists in Mumbai and is linked. All eleven migrations are applied and the read-only permission check, schema lint and Supabase advisors passed. Public and anonymous sign-ups are off, current API keys are configured in `.env.local`, and one confirmed owner account exists. A production build on the development computer passed the synthetic checks in section 5 against the hosted project, except lease expiry, function duration, memory and egress. The owner has signed in. Vercel and an authorized sample import are still pending.
 
 Never paste keys, passwords or tokens into chat, commits, screenshots or issues. Enter them only in the Supabase CLI prompt, the Vercel dashboard or a local `.env.local`.
 
@@ -68,7 +68,7 @@ Create one user in Authentication with a confirmed email. The first sign-in crea
 
 ## 6. Authorized sample import
 
-Request the export in ChatGPT under Settings > Data Controls > Export Data. Choose a small sample that contains no client or employer data, and approve that specific file. Exclusion preview and attachment import are not implemented: every conversation in the file is imported, and attachments remain only inside the stored original ZIP. If the export splits conversations across several JSON files, the import stops with an explanation and support must be added first.
+Request the export in ChatGPT under Settings > Data Controls > Export Data. Keep the file outside the repository. On the Imports page, select a small sample without client or employer data; only that selection is uploaded. Attachment import is not implemented, and attachments are stored only when the complete original is selected. If the export splits conversations across several JSON files, the import stops with an explanation and support must be added first.
 
 ## Rollback
 
