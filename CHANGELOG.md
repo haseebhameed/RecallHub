@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-28 — Hosted Supabase project created (unreleased)
-- Created and linked an empty Free-plan project in Mumbai (`ap-south-1`). The migration dry run passed; no schema, account, key or data has been added yet.
+- Created and linked a Free-plan project in Mumbai (`ap-south-1`) and applied all eleven migrations. Row security, grants, private buckets, schema lint and Supabase advisors were checked. Sign-up is disabled and one owner account exists. Synthetic sign-in, import, resume, search and isolation checks passed from a local production build; the temporary users and data were removed. Vercel and real exports remain untested.
 
 ## 2026-12-28 — Multilingual lexical search (unreleased)
 - Added smart matching to `/hub/search`: exact phrases, words, typing errors, and shared spellings across Urdu, Hindi, Roman Urdu and English. Amounts and model numbers must still match exactly. Results state why they matched and show category, date, version state and a source link.

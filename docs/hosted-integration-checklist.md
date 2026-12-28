@@ -1,6 +1,6 @@
 # Hosted integration checklist
 
-Status 2026-12-28: the Free-plan `RecallHub` project exists in Mumbai and is linked, and the migration dry run passed. Migrations, Authentication and Storage settings, API keys, the owner account and Vercel are still pending.
+Status 2026-12-28: the Free-plan `RecallHub` project exists in Mumbai and is linked. All eleven migrations are applied and the read-only permission check, schema lint and Supabase advisors passed. Public and anonymous sign-ups are off, current API keys are configured in `.env.local`, and one confirmed owner account exists. A production build on the development computer passed the synthetic checks in section 5 against the hosted project, except lease expiry, function duration, memory and egress. Vercel, the owner's first sign-in and an authorized sample import are still pending.
 
 Never paste keys, passwords or tokens into chat, commits, screenshots or issues. Enter them only in the Supabase CLI prompt, the Vercel dashboard or a local `.env.local`.
 
