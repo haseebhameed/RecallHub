@@ -259,6 +259,122 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"knowledge_evidence": {
+                  Row: {
+                    "created_at": string,"id": string,"message_revision_id": string,"owner_id": string,"quote": string,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"message_revision_id": string,"owner_id": string,"quote": string,"version_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"message_revision_id"?: string,"owner_id"?: string,"quote"?: string,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_evidence_revision_fkey"
+      columns: ["owner_id","message_revision_id"]
+isOneToOne: false
+      referencedRelation: "message_revisions"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "knowledge_evidence_version_fkey"
+      columns: ["owner_id","version_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_record_overview"
+      referencedColumns: ["owner_id","version_id"]
+    },{
+      foreignKeyName: "knowledge_evidence_version_fkey"
+      columns: ["owner_id","version_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_record_versions"
+      referencedColumns: ["owner_id","id"]
+    }
+                  ]
+                },"knowledge_record_items": {
+                  Row: {
+                    "description": string,"id": string,"line_total": number | null,"owner_id": string,"position": number,"quantity": number,"unit": string | null,"unit_price": number | null,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description": string,"id"?: string,"line_total"?: never,"owner_id": string,"position": number,"quantity": number,"unit"?: string | null,"unit_price"?: number | null,"version_id": string
+                  }
+                  Update: {
+                    "description"?: string,"id"?: string,"line_total"?: never,"owner_id"?: string,"position"?: number,"quantity"?: number,"unit"?: string | null,"unit_price"?: number | null,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_record_items_version_fkey"
+      columns: ["owner_id","version_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_record_overview"
+      referencedColumns: ["owner_id","version_id"]
+    },{
+      foreignKeyName: "knowledge_record_items_version_fkey"
+      columns: ["owner_id","version_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_record_versions"
+      referencedColumns: ["owner_id","id"]
+    }
+                  ]
+                },"knowledge_record_versions": {
+                  Row: {
+                    "amount": number | null,"category_id": string | null,"change_reason": string | null,"created_at": string,"currency": string | null,"delivery": number,"details": string | null,"discount": number,"effective_on": string | null,"id": string,"is_current": boolean,"item_total": number | null,"kind": string,"owner_id": string,"parent_version_id": string | null,"record_id": string,"state": string,"stated_total": number | null,"tax": number,"title": string,"unpriced_items": number,"vendor_name": string | null,"version_number": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: never,"category_id"?: string | null,"change_reason"?: string | null,"created_at"?: string,"currency"?: string | null,"delivery"?: number,"details"?: string | null,"discount"?: number,"effective_on"?: string | null,"id"?: string,"is_current"?: boolean,"item_total"?: number | null,"kind": string,"owner_id": string,"parent_version_id"?: string | null,"record_id": string,"state": string,"stated_total"?: number | null,"tax"?: number,"title": string,"unpriced_items"?: number,"vendor_name"?: string | null,"version_number": number
+                  }
+                  Update: {
+                    "amount"?: never,"category_id"?: string | null,"change_reason"?: string | null,"created_at"?: string,"currency"?: string | null,"delivery"?: number,"details"?: string | null,"discount"?: number,"effective_on"?: string | null,"id"?: string,"is_current"?: boolean,"item_total"?: number | null,"kind"?: string,"owner_id"?: string,"parent_version_id"?: string | null,"record_id"?: string,"state"?: string,"stated_total"?: number | null,"tax"?: number,"title"?: string,"unpriced_items"?: number,"vendor_name"?: string | null,"version_number"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_record_versions_category_fkey"
+      columns: ["owner_id","category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "knowledge_record_versions_parent_fkey"
+      columns: ["owner_id","parent_version_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_record_overview"
+      referencedColumns: ["owner_id","version_id"]
+    },{
+      foreignKeyName: "knowledge_record_versions_parent_fkey"
+      columns: ["owner_id","parent_version_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_record_versions"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "knowledge_record_versions_record_fkey"
+      columns: ["owner_id","record_id","kind"]
+isOneToOne: false
+      referencedRelation: "knowledge_records"
+      referencedColumns: ["owner_id","id","kind"]
+    }
+                  ]
+                },"knowledge_records": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id": string,"kind": string,"owner_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"owner_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_records_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"message_revisions": {
                   Row: {
                     "content_json": NonNullable<Json>,"content_sha256": string,"created_at": string,"extracted_text": string | null,"id": string,"import_run_id": string,"is_current": boolean,"message_id": string,"observed_at": string,"owner_id": string,"revision_number": number,"source_created_at": string | null
@@ -331,6 +447,32 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"search_chunks": {
+                  Row: {
+                    "chunk_index": number,"content": string,"conversation_id": string,"id": number,"message_revision_id": string | null,"owner_id": string,"tokens": unknown
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chunk_index": number,"content": string,"conversation_id": string,"id"?: never,"message_revision_id"?: string | null,"owner_id": string,"tokens"?: never
+                  }
+                  Update: {
+                    "chunk_index"?: number,"content"?: string,"conversation_id"?: string,"id"?: never,"message_revision_id"?: string | null,"owner_id"?: string,"tokens"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "search_chunks_owner_conversation_fkey"
+      columns: ["owner_id","conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "search_chunks_owner_revision_fkey"
+      columns: ["owner_id","message_revision_id"]
+isOneToOne: false
+      referencedRelation: "message_revisions"
+      referencedColumns: ["owner_id","id"]
+    }
+                  ]
                 },"tags": {
                   Row: {
                     "active": boolean,"created_at": string,"id": string,"name": string,"owner_id": string,"updated_at": string
@@ -382,21 +524,85 @@ isOneToOne: true
                   Relationships: [
 
                   ]
+                },"knowledge_record_overview": {
+                  Row: {
+                    "amount": string | null,"category_id": string | null,"created_at": string,"currency": string | null,"details": string | null,"effective_on": string | null,"flags": (string)[] | null,"item_total": string | null,"kind": string,"owner_id": string,"paid_total": string,"parent_kind": string | null,"parent_record_id": string | null,"parent_title": string | null,"parent_version_id": string | null,"record_id": string,"remaining": string | null,"state": string,"stated_total": string | null,"title": string,"unpriced_items": number,"vendor_name": string | null,"version_id": string,"version_number": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_record_versions_category_fkey"
+      columns: ["owner_id","category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "knowledge_record_versions_parent_fkey"
+      columns: ["owner_id","parent_version_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_record_overview"
+      referencedColumns: ["owner_id","version_id"]
+    },{
+      foreignKeyName: "knowledge_record_versions_parent_fkey"
+      columns: ["owner_id","parent_version_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_record_versions"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "knowledge_record_versions_record_fkey"
+      columns: ["owner_id","parent_record_id","kind"]
+isOneToOne: false
+      referencedRelation: "knowledge_records"
+      referencedColumns: ["owner_id","id","kind"]
+    },{
+      foreignKeyName: "knowledge_record_versions_record_fkey"
+      columns: ["owner_id","parent_record_id","parent_kind"]
+isOneToOne: false
+      referencedRelation: "knowledge_records"
+      referencedColumns: ["owner_id","id","kind"]
+    },{
+      foreignKeyName: "knowledge_record_versions_record_fkey"
+      columns: ["owner_id","record_id","kind"]
+isOneToOne: false
+      referencedRelation: "knowledge_records"
+      referencedColumns: ["owner_id","id","kind"]
+    },{
+      foreignKeyName: "knowledge_record_versions_record_fkey"
+      columns: ["owner_id","record_id","parent_kind"]
+isOneToOne: false
+      referencedRelation: "knowledge_records"
+      referencedColumns: ["owner_id","id","kind"]
+    }
+                  ]
                 }
           }
           Functions: {
-            "ingest_message_revision": {
-              Args: { p_content_json: Json; p_content_sha256: string; p_extracted_text: string | null; p_import_run_id: string; p_message_id: string; p_owner_id: string; p_source_created_at: string | null }
-              Returns: string
-            },
-            "hybrid_search": {
-              Args: { p_category_id?: string; p_current_only?: boolean; p_from?: string; p_limit?: number; p_offset?: number; p_query: string; p_tag_id?: string; p_to?: string }
-              Returns: { category_path: string | null; conversation_id: string; evidence_revision_id: string | null; is_current: boolean; match_kinds: string[]; result_id: string; result_type: string; score: number; snippet: string; source_created_at: string | null; title: string }[]
-            },
-            "exact_search": {
-              Args: { p_limit?: number; p_offset?: number; p_query: string }
-              Returns: { conversation_id: string; evidence_revision_id: string | null; exact_score: number; is_current: boolean; result_id: string; result_type: string; snippet: string; source_created_at: string | null; title: string }[]
-            }
+            "exact_search":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query": string }; Returns: {
+              "conversation_id": string,"evidence_revision_id": string | null,"exact_score": number,"is_current": boolean,"result_id": string,"result_type": string,"snippet": string,"source_created_at": string | null,"title": string
+            }[]
+                           },
+"hybrid_search":
+{ Args: { "p_category_id"?: string,"p_current_only"?: boolean,"p_from"?: string,"p_limit"?: number,"p_offset"?: number,"p_query": string,"p_tag_id"?: string,"p_to"?: string }; Returns: {
+              "category_path": string | null,"conversation_id": string,"evidence_revision_id": string | null,"is_current": boolean,"match_kinds": (string)[],"result_id": string,"result_type": string,"score": number,"snippet": string,"source_created_at": string | null,"title": string
+            }[]
+                           },
+"ingest_message_revision":
+{ Args: { "p_content_json": Json,"p_content_sha256": string,"p_extracted_text": string | null,"p_import_run_id": string,"p_message_id": string,"p_owner_id": string,"p_source_created_at": string | null }; Returns: string
+                           },
+"knowledge_price_history":
+{ Args: { "p_limit"?: number,"p_query": string }; Returns: {
+              "currency": string,"description": string,"effective_on": string | null,"is_current": boolean,"kind": string,"quantity": string,"record_id": string,"state": string,"title": string,"unit": string | null,"unit_price": string,"vendor_name": string | null,"version_number": number
+            }[]
+                           },
+"knowledge_spending_summary":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "currency": string,"outstanding": string,"paid": string,"pending_payments": string,"purchased": string,"unpriced_purchases": number
+            }[]
+                           },
+"save_knowledge_record":
+{ Args: { "p_evidence"?: Json,"p_expected_version": number,"p_items"?: Json,"p_kind": string,"p_record_id": string,"p_version": Json }; Returns: number
+                           }
           }
           Enums: {
             [_ in never]: never

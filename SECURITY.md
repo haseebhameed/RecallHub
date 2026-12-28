@@ -34,3 +34,7 @@
 ## Import selection boundary
 
 Exports are parsed in the browser before upload. Unselected conversations, attachments and account files are absent from the uploaded container unless the owner selects everything, which the page states before import. Credential marking covers only common patterns and does not redact or block anything; the owner remains responsible for the final review.
+
+## Record write boundary
+
+Owners can read their records but write only through `public.save_knowledge_record`, which calls a private `SECURITY DEFINER` function. It takes the owner only from `auth.uid()`, checks ownership of linked records, categories and cited messages, and stores nothing when any check fails. Record notes and excerpts can repeat private chat text, so the privacy-erasure workflow must cover `knowledge_record_versions`, `knowledge_record_items` and `knowledge_evidence`.

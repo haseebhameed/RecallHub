@@ -82,7 +82,7 @@ async function removeFixtures() {
       }
     }
   }
-  const tables = ["asset_links", "conversation_tag_links", "conversation_category_links", "message_revisions", "messages", "assets", "tags", "categories", "conversations", "import_jobs", "import_files", "import_runs", "profiles"];
+  const tables = ["knowledge_evidence", "knowledge_record_items", "knowledge_record_versions", "knowledge_records", "asset_links", "conversation_tag_links", "conversation_category_links", "message_revisions", "messages", "assets", "tags", "categories", "conversations", "import_jobs", "import_files", "import_runs", "profiles"];
   for (const table of tables) {
     const column = table === "profiles" ? "id" : "owner_id";
     const result = await admin.from(table).delete().in(column, ownerIds);
@@ -268,7 +268,7 @@ try {
   await waitForServer();
 
   const playwrightCli = resolve("node_modules/@playwright/test/cli.js");
-  const browserTest = spawnSync(process.execPath, [playwrightCli, "test", "--workers=1", "tests/e2e/dashboard.spec.ts", "tests/e2e/categories.spec.ts", "tests/e2e/conversation-viewer.spec.ts", "tests/e2e/imports.spec.ts", "tests/e2e/exact-search.spec.ts"], {
+  const browserTest = spawnSync(process.execPath, [playwrightCli, "test", "--workers=1", "tests/e2e/dashboard.spec.ts", "tests/e2e/categories.spec.ts", "tests/e2e/conversation-viewer.spec.ts", "tests/e2e/imports.spec.ts", "tests/e2e/exact-search.spec.ts", "tests/e2e/records.spec.ts"], {
     cwd: process.cwd(),
     encoding: "utf8",
     maxBuffer: 4 * 1024 * 1024,

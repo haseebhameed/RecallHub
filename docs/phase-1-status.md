@@ -23,6 +23,7 @@ Last updated: 2026-12-28 (Asia/Karachi)
 
 - `/hub/imports` opens official exports on the device, lets the owner choose conversations, uploads the selection or complete original up to 50 MB directly to private Storage with resume, verifies them again on the server and processes them under an exclusive lease with a durable cursor.
 - `/hub/search` provides multilingual lexical search with filters, plus deterministic exact search, with links to source evidence.
+- `/hub/records` provides versioned estimates, purchases, payments and decisions with source excerpts, review flags, price history and CSV export.
 - Sign-in creates a missing owner profile. Creating the account itself remains a manual step.
 
 ## Verification evidence

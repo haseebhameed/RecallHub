@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-28 — Estimates, purchases, payments and decisions (unreleased)
+- Added `/hub/records` for owner-entered estimates, purchases, payments and decisions with line items, tax, delivery, discount, vendor, date, category and links between records. Every change adds a version with a reason; earlier versions stay unchanged and differences are listed.
+- Any preserved message can be cited with an exact excerpt through “Use in a record”. The database rejects excerpts that do not match the source.
+- Totals use exact decimal arithmetic. Missing prices stay missing, currencies are never combined, estimates are not counted as spending, and mismatches such as overpayment or an outdated linked estimate are flagged for review.
+- Added price history by item and CSV export of all versions. The phone menu is now a compact row.
+- Requires migration `20261228150000_create_knowledge_records.sql`. Not included: automatic extraction from chats, suggested matches across chats, smart search over records, and XLSX/PDF export.
+
 ## 2026-12-28 — Choose conversations before upload (unreleased)
 - Imports now open the export on the device, list its conversations and upload only the selected ones. Nothing is selected by default. Titles and message text can be filtered, and likely passwords or keys are marked as a review aid.
 - When anything is left out, attachments, account details and excluded conversations stay on the device. The complete original is stored only when everything is selected and it fits the 50 MB limit.

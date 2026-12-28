@@ -8,6 +8,8 @@ This is the logical API baseline plus the explicitly identified implemented subs
 
 The implemented `/hub/categories` mutation surface uses progressive-enhancement Server Actions rather than a public JSON API. Actions accept only validated category/tag/assignment form fields, derive owner identity from verified claims, use the authenticated Supabase client and revalidate the overview/workspace after success. They do not accept `owner_id`, expose database errors, delete taxonomy/source records or provide a general-purpose mutation endpoint. A versioned external mutation API remains proposed, not implemented.
 
+Implemented record operations use one Server Action that accepts a strict validated record, never an owner ID, and returns either the record ID or a safe message. Saving requires the version the owner was editing; a stale or repeated save is rejected. `GET /api/hub/records/export?type=records|items` returns the owner's complete version history as private, no-store CSV with spreadsheet formulas neutralized.
+
 Implemented import mutations are same-origin, authenticated and `private, no-store`. `POST /api/imports` accepts strict JSON `{sha256,fileName,sourceAccount}` for an original already stored at the owner's content-addressed path. `POST /api/imports/:id/process` continues a job. Both return `{jobId,status,processed,total}` with status `completed`, `partial`, `busy` or (registration only) `duplicate`; errors use `{error:{code,message}}` with 400, 401, 403, 422 or 500. Preview with exclusions, cancellation and status-by-ID remain proposed.
 
 | Endpoint (proposed) | Contract |
