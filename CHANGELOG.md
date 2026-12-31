@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 — Exports split into numbered files (unreleased)
+- Import now accepts ZIPs that hold numbered files such as `conversations-000.json` as well as a single `conversations.json`. The files are read in numeric order as one list, and a selection is still uploaded as one file.
+- Identical copies of a conversation are read once. Differing copies, or conversation files in more than one folder, stop the import with an explanation. A gap in the numbering is reported as a possibly incomplete export; a missing last file cannot be detected.
+- The 100 MiB expanded limit now covers all conversation files together. The device can open up to 300 MiB expanded, and asks for a smaller selection when the upload would be too large.
+
 ## 2026-12-28 — Estimates, purchases, payments and decisions (unreleased)
 - Added `/hub/records` for owner-entered estimates, purchases, payments and decisions with line items, tax, delivery, discount, vendor, date, category and links between records. Every change adds a version with a reason; earlier versions stay unchanged and differences are listed.
 - Any preserved message can be cited with an exact excerpt through “Use in a record”. The database rejects excerpts that do not match the source.

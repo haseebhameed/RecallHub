@@ -68,7 +68,7 @@ Create one user in Authentication with a confirmed email. The first sign-in crea
 
 ## 6. Authorized sample import
 
-Request the export in ChatGPT under Settings > Data Controls > Export Data. Keep the file outside the repository. On the Imports page, select a small sample without client or employer data; only that selection is uploaded. Attachment import is not implemented, and attachments are stored only when the complete original is selected. If the export splits conversations across several JSON files, the import stops with an explanation and support must be added first.
+Request the export in ChatGPT under Settings > Data Controls > Export Data. Keep the file outside the repository. On the Imports page, select a small sample without client or employer data; only that selection is uploaded. Attachment import is not implemented, and attachments are stored only when the complete original is selected. Exports split into numbered conversation files are supported in synthetic tests; the real layout is confirmed only when the owner's export is opened. If the import stops with an error, report only the error text.
 
 ## Rollback
 

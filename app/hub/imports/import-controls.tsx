@@ -94,7 +94,9 @@ export function ImportUpload({ ownerId }: { ownerId: string }) {
       if (file.size > MAX_REVIEW_BYTES) throw new ImportValidationError("review_size", "The export must be between 1 byte and 500 MB.");
       const review = reviewExport(new Uint8Array(await file.arrayBuffer()), file.name);
       setSource({ file, review });
-      setMessage(`Found ${review.previews.length} conversation(s). Nothing has been uploaded.`);
+      const files = review.fileCount > 1 ? ` in ${review.fileCount} files` : "";
+      const gap = review.missingParts ? " Some numbered files seem to be missing, so this export may be incomplete." : "";
+      setMessage(`Found ${review.previews.length} conversation(s)${files}. Nothing has been uploaded.${gap}`);
     } catch (error) {
       setMessage(error instanceof ImportValidationError ? error.message : "The file could not be read on this device.");
     } finally {

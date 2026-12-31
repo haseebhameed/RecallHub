@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 
 const email = process.env.RECALLHUB_TEST_OWNER_EMAIL;
 const password = process.env.RECALLHUB_TEST_OWNER_PASSWORD;
@@ -27,7 +28,7 @@ test("imports official conversation JSON once and exposes preserved evidence", a
   await page.getByLabel("Source account label").fill("e2e-import");
   await page.getByLabel("Export file").setInputFiles({ name: "conversations.json", mimeType: "application/json", buffer: Buffer.from(exportJson) });
   await importEverything(page);
-  await expect(page.getByRole("status")).toContainText("Imported 1 conversation");
+  await expect(page.locator("p[role='status']")).toContainText("Imported 1 conversation");
   await expect(page.getByText(/completed · 1\/1 conversations/u)).toBeVisible();
 
   await page.getByRole("link", { name: "Chats" }).click();
@@ -39,7 +40,7 @@ test("imports official conversation JSON once and exposes preserved evidence", a
   await page.getByLabel("Source account label").fill("e2e-import");
   await page.getByLabel("Export file").setInputFiles({ name: "conversations.json", mimeType: "application/json", buffer: Buffer.from(exportJson) });
   await importEverything(page);
-  await expect(page.getByRole("status")).toContainText("already imported");
+  await expect(page.locator("p[role='status']")).toContainText("already imported");
   await expect(page.locator(".import-list > li")).toHaveCount(2);
 });
 
@@ -51,13 +52,18 @@ test("uploads only the conversations selected on the device", async ({ page }) =
   await expect(page).toHaveURL(/\/hub\/imports$/);
 
   const item = (id: string, title: string, text: string) => ({ id, title, update_time: 1_700_000_000, mapping: { node: { id: "node", parent: null, message: { id, author: { role: "user" }, content: { parts: [text] } } } } });
-  const selection = JSON.stringify([item("e2e-keep", "Selected garden plan", "Plant lemon trees"), item("e2e-client", "Excluded client chat", "EXCLUDED-CLIENT-TEXT"), item("e2e-secret", "Excluded router chat", "password: Synthetic#42")]);
+  const part = (...items: unknown[]) => strToU8(JSON.stringify(items));
+  const archive = zipSync({
+    "conversations-000.json": part(item("e2e-client", "Excluded client chat", "EXCLUDED-CLIENT-TEXT"), item("e2e-secret", "Excluded router chat", "password: Synthetic#42")),
+    "conversations-001.json": part(item("e2e-keep", "Selected garden plan", "Plant lemon trees")),
+    "user.json": strToU8("EXCLUDED-ACCOUNT-DETAILS"),
+  });
   // Browser request events omit Blob bodies, so sent bytes are recorded inside the page.
   await page.addInitScript(() => {
     const sent: string[] = [];
     Object.assign(window, { sentBodies: sent });
     const record = (body: unknown) => {
-      if (body instanceof Blob) void body.text().then((text) => sent.push(text));
+      if (body instanceof Blob) void body.arrayBuffer().then((buffer) => sent.push(Array.from(new Uint8Array(buffer), (byte) => String.fromCharCode(byte)).join("")));
       else if (body) sent.push(String(body));
     };
     const send = XMLHttpRequest.prototype.send;
@@ -69,9 +75,9 @@ test("uploads only the conversations selected on the device", async ({ page }) =
   const sentBodies = () => page.evaluate(() => (window as unknown as { sentBodies: string[] }).sentBodies);
 
   await page.getByLabel("Source account label").fill("e2e-selection");
-  await page.getByLabel("Export file").setInputFiles({ name: "conversations.json", mimeType: "application/json", buffer: Buffer.from(selection) });
+  await page.getByLabel("Export file").setInputFiles({ name: "export.zip", mimeType: "application/zip", buffer: Buffer.from(archive) });
   await page.getByRole("button", { name: "Check file" }).click();
-  await expect(page.getByRole("status")).toContainText("Nothing has been uploaded");
+  await expect(page.locator("p[role='status']")).toContainText("Found 3 conversation(s) in 2 files. Nothing has been uploaded.");
   await expect(page.getByRole("button", { name: "Import 0 selected" })).toBeDisabled();
   await expect(page.getByText("Possible password or key")).toHaveCount(1);
   expect(await sentBodies()).toHaveLength(0);
@@ -87,10 +93,15 @@ test("uploads only the conversations selected on the device", async ({ page }) =
   await page.screenshot({ path: "test-results/import-selection-mobile.png", fullPage: true });
 
   await page.getByRole("button", { name: "Import 1 selected" }).click();
-  await expect(page.getByRole("status")).toContainText("Imported 1 conversation");
+  await expect(page.locator("p[role='status']")).toContainText("Imported 1 conversation");
   const requests = await sentBodies();
-  expect(requests.some((body) => body.includes("Plant lemon trees"))).toBe(true);
-  expect(requests.some((body) => body.includes("EXCLUDED-CLIENT-TEXT") || body.includes("Synthetic#42"))).toBe(false);
+  const archives = requests.filter((body) => body.startsWith("PK"));
+  expect(archives).toHaveLength(1);
+  const uploaded = unzipSync(new Uint8Array(Buffer.from(archives[0], "binary")));
+  expect(Object.keys(uploaded)).toEqual(["conversations.json"]);
+  const contents = [...requests, strFromU8(uploaded["conversations.json"])];
+  expect(contents.some((body) => body.includes("Plant lemon trees"))).toBe(true);
+  expect(contents.some((body) => /EXCLUDED-|Synthetic#42/u.test(body))).toBe(false);
 
   await page.goto("/hub/chats");
   await expect(page.getByRole("link", { name: /Selected garden plan/u })).toBeVisible();
@@ -98,6 +109,8 @@ test("uploads only the conversations selected on the device", async ({ page }) =
 });
 
 test("resumes an interrupted multi-chunk upload without sending stored bytes again", async ({ page }) => {
+  // Sign-in and two uploads precede the import, whose own 30-second limit is asserted below.
+  test.setTimeout(90_000);
   await page.goto("/login?next=%2Fhub%2Fimports");
   await page.getByLabel("Email").fill(email!);
   await page.getByLabel("Password").fill(password!);
@@ -120,7 +133,7 @@ test("resumes an interrupted multi-chunk upload without sending stored bytes aga
   await page.getByLabel("Source account label").fill("e2e-resume");
   await page.getByLabel("Export file").setInputFiles(largeFile);
   await importEverything(page);
-  await expect(page.getByRole("status")).toContainText("same file and selection again to resume");
+  await expect(page.locator("p[role='status']")).toContainText("same file and selection again to resume");
 
   failing = false;
   methods.length = 0;
@@ -128,7 +141,7 @@ test("resumes an interrupted multi-chunk upload without sending stored bytes aga
   await page.getByLabel("Source account label").fill("e2e-resume");
   await page.getByLabel("Export file").setInputFiles(largeFile);
   await importEverything(page);
-  await expect(page.getByRole("status").first()).toContainText("Imported 14 conversation", { timeout: 30_000 });
+  await expect(page.locator("p[role='status']").first()).toContainText("Imported 14 conversation", { timeout: 30_000 });
   expect(methods.filter((method) => method === "HEAD")).toHaveLength(1);
   expect(methods.filter((method) => method === "PATCH")).toHaveLength(2);
 

@@ -58,7 +58,16 @@ describe("export selection", () => {
     const review = reviewExport(archive, "export.zip");
     expect(usesOriginal(review, new Set([0, 1, 2]))).toBe(true);
     expect(usesOriginal({ ...review, byteLength: 60_000_000 }, new Set([0, 1, 2]))).toBe(false);
+    expect(usesOriginal({ ...review, expandedBytes: 101 * 1024 * 1024 }, new Set([0, 1, 2]))).toBe(false);
     expect(() => buildSelection(review, new Set())).toThrow("Select at least one");
+  });
+
+  it("turns a selection from numbered files into one importable file", () => {
+    const split = zipSync({ "conversations-000.json": strToU8(JSON.stringify(source.slice(0, 2))), "conversations-001.json": strToU8(JSON.stringify(source.slice(2))) });
+    const review = reviewExport(split, "export.zip");
+    expect(review).toMatchObject({ fileCount: 2, missingParts: false });
+    const { bytes, fileName } = buildSelection(review, new Set([0, 2]));
+    expect(parseChatGptExport(bytes, fileName).conversations.map((item) => item.externalId)).toEqual(["a", "c"]);
   });
 
   it("keeps highly repetitive selections importable", () => {

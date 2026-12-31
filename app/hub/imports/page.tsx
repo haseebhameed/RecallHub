@@ -24,7 +24,7 @@ export default async function ImportsPage() {
   return <div className="dashboard-layout">
     <HubSidebar current="imports" />
     <main className="dashboard-main imports-main">
-      <header className="dashboard-header"><div><p className="eyebrow">Source-preserving ingestion</p><h1>Imports</h1><p>Import an official ChatGPT export ZIP or conversations.json. Choose which conversations to store before anything is uploaded.</p></div></header>
+      <header className="dashboard-header"><div><p className="eyebrow">Source-preserving ingestion</p><h1>Imports</h1><p>Import an official ChatGPT export ZIP or conversations.json. ZIPs with numbered conversation files also work. Choose which conversations to store before anything is uploaded.</p></div></header>
       <section className="dashboard-panel import-panel" aria-labelledby="new-import-title">
         <div className="panel-heading"><div><p className="eyebrow">Supported export</p><h2 id="new-import-title">New import</h2></div><span>{MAX_IMPORT_LABEL} upload limit after selection</span></div>
         <ImportUpload ownerId={context.ownerId} />

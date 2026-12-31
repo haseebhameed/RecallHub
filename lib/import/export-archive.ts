@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export const MAX_IMPORT_BYTES = 50_000_000;
 export const MAX_IMPORT_LABEL = "50 MB";
-const MAX_CONVERSATIONS_JSON_BYTES = 100 * 1024 * 1024;
+export const MAX_CONVERSATIONS_JSON_BYTES = 100 * 1024 * 1024;
 const MAX_CONVERSATIONS = 20_000;
 const MAX_ZIP_ENTRIES = 20_000;
 const MAX_COMPRESSION_RATIO = 100;
@@ -57,45 +57,90 @@ export function importObjectPath(ownerId: string, digest: string, extension: Exp
   return `${ownerId}/imports/${digest}/source.${extension}`;
 }
 
+function expandedLimitError(limit: number) {
+  return new ImportValidationError("import_too_large", `The conversation files exceed the ${limit / (1024 * 1024)} MiB expanded limit.`);
+}
+
 function parseJsonBytes(bytes: Uint8Array) {
-  if (bytes.byteLength > MAX_CONVERSATIONS_JSON_BYTES) {
-    throw new ImportValidationError("import_too_large", "conversations.json exceeds the 100 MiB expanded limit.");
-  }
   try { return JSON.parse(strFromU8(bytes)) as unknown; }
   catch { throw new ImportValidationError("invalid_json", "The file is not valid JSON."); }
 }
 
-function findConversationsJson(bytes: Uint8Array) {
+// Larger accounts receive numbered files such as conversations-000.json instead of one conversations.json.
+const CONVERSATION_FILE = /^(.*\/)?conversations(?:[-_](\d{1,6}))?\.json$/iu;
+
+type ConversationFile = { folder: string; part: number | null; bytes: Uint8Array };
+
+function findConversationFiles(bytes: Uint8Array, maxExpandedBytes: number): ConversationFile[] {
   let entries = 0;
+  let expanded = 0;
   let unsafe = false;
-  let oversized = false;
   let files: Record<string, Uint8Array>;
   try {
     files = unzipSync(bytes, { filter(file) {
       entries += 1;
       if (entries > MAX_ZIP_ENTRIES) unsafe = true;
       if (/^(?:[A-Za-z]:|[\\/])|(?:^|[\\/])\.\.(?:[\\/]|$)/u.test(file.name)) unsafe = true;
-      if (!/(?:^|\/)conversations\.json$/iu.test(file.name)) return false;
-      // Only the selected entry is ever decompressed, so expansion limits apply to it alone.
+      if (!CONVERSATION_FILE.test(file.name)) return false;
+      // Only the selected entries are ever decompressed, so expansion limits apply to them alone.
       if (file.originalSize > 0 && file.size > 0 && file.originalSize / file.size > MAX_COMPRESSION_RATIO) unsafe = true;
-      if (file.originalSize > MAX_CONVERSATIONS_JSON_BYTES) oversized = true;
-      return !unsafe && !oversized;
+      expanded += file.originalSize;
+      return !unsafe && expanded <= maxExpandedBytes;
     }});
   } catch {
     throw new ImportValidationError("invalid_archive", "The ZIP archive is damaged or unsupported.");
   }
   if (unsafe) throw new ImportValidationError("unsafe_archive", "ZIP entry limits, paths, or compression ratio are unsafe.");
-  if (oversized) throw new ImportValidationError("import_too_large", "conversations.json exceeds the 100 MiB expanded limit.");
-  const matches = Object.values(files);
-  if (matches.length !== 1) throw new ImportValidationError("missing_conversations", "ZIP must contain exactly one conversations.json file.");
-  return matches[0];
+  if (expanded > maxExpandedBytes) throw expandedLimitError(maxExpandedBytes);
+  const matches = Object.entries(files).map(([name, content]) => {
+    const [, folder = "", part] = CONVERSATION_FILE.exec(name)!;
+    return { folder, part: part === undefined ? null : Number(part), bytes: content };
+  });
+  if (matches.length === 0) throw new ImportValidationError("missing_conversations", "The ZIP has no conversations.json or numbered conversation files.");
+  if (new Set(matches.map((file) => file.folder)).size > 1) throw new ImportValidationError("ambiguous_archive", "The ZIP contains conversation files from more than one folder.");
+  return matches.sort((left, right) => (left.part ?? -1) - (right.part ?? -1));
 }
 
-export function readExport(bytes: Uint8Array, filename: string): { raw: unknown[]; conversations: ExportConversation[] } {
-  const raw = parseJsonBytes(exportExtension(filename) === "zip" ? findConversationsJson(bytes) : bytes);
+function mergeConversationFiles(files: ConversationFile[]) {
+  const merged: unknown[] = [];
+  const seen = new Map<string, string>();
+  for (const file of files) {
+    const content = parseJsonBytes(file.bytes);
+    if (!Array.isArray(content)) throw invalidStructure();
+    for (const item of content as unknown[]) {
+      const record = item as { id?: unknown; conversation_id?: unknown } | null;
+      const id = String(record?.id ?? record?.conversation_id ?? "");
+      const serialized = JSON.stringify(item);
+      const known = seen.get(id);
+      if (id && known === serialized) continue;
+      // Choosing one version silently could discard messages, so the archive is refused instead.
+      if (id && known !== undefined) throw new ImportValidationError("conflicting_copies", "The ZIP contains different copies of the same conversation.");
+      seen.set(id, serialized);
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
+function invalidStructure() {
+  return new ImportValidationError("invalid_export", "The conversation files do not match the supported official export structure.");
+}
+
+function hasMissingParts(files: ConversationFile[]) {
+  const parts = files.flatMap((file) => file.part ?? []);
+  return parts.some((part, index) => index === 0 ? part > 1 : part - parts[index - 1] > 1);
+}
+
+export type ReadExport = { raw: unknown[]; conversations: ExportConversation[]; expandedBytes: number; fileCount: number; missingParts: boolean };
+
+export function readExport(bytes: Uint8Array, filename: string, maxExpandedBytes = MAX_CONVERSATIONS_JSON_BYTES): ReadExport {
+  const files = exportExtension(filename) === "zip" ? findConversationFiles(bytes, maxExpandedBytes) : [{ folder: "", part: null, bytes }];
+  const expandedBytes = files.reduce((total, file) => total + file.bytes.byteLength, 0);
+  if (expandedBytes > maxExpandedBytes) throw expandedLimitError(maxExpandedBytes);
+  const raw = files.length === 1 ? parseJsonBytes(files[0].bytes) : mergeConversationFiles(files);
   const result = z.array(conversationSchema).max(MAX_CONVERSATIONS).safeParse(raw);
-  if (!result.success) throw new ImportValidationError("invalid_export", "conversations.json does not match the supported official export structure.");
-  return { raw: raw as unknown[], conversations: result.data };
+  if (!result.success) throw invalidStructure();
+  return { raw: raw as unknown[], conversations: result.data, expandedBytes, fileCount: files.length, missingParts: hasMissingParts(files) };
 }
 
 export function readExportConversations(bytes: Uint8Array, filename: string): ExportConversation[] {
